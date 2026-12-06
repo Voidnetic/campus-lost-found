@@ -1,4 +1,4 @@
-# Campus Lost & Found Portal, Air University H-11
+# AirFind: Campus Lost & Found Portal, Air University H-11
 
 A Django web app that replaces "has anyone seen my calculator?" messages in random WhatsApp groups. Students and faculty report lost or found items, the portal **automatically alerts people when a likely match is posted**, and the Student Helpdesk verifies claims and records each handover with a printable PDF slip.
 

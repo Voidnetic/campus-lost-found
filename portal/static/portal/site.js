@@ -87,7 +87,7 @@
       `<div class="intro-logo"><span class="logo3d logo3d-xl" data-depth="14"><img src="${STATIC}portal/img/au-emblem-white.png" alt=""></span></div>` +
       '<div class="intro-word">' + "AIR UNIVERSITY".split("").map((c, i) =>
         `<span style="animation-delay:${0.55 + i * 0.04}s">${c === " " ? "&nbsp;" : c}</span>`).join("") + "</div>" +
-      '<div class="intro-sub">Lost &amp; Found Portal &middot; H-11 Campus</div>';
+      '<div class="intro-sub">AirFind &middot; Lost &amp; Found, H-11 Campus</div>';
     document.body.appendChild(s);
     makeLogo3D(s.querySelector(".logo3d"));
     const close = () => { s.classList.add("is-leaving"); setTimeout(() => s.remove(), 700); };

@@ -22,7 +22,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 class PdfDocument(ABC):
     """Base class for every PDF the portal produces."""
 
-    heading = "Campus Lost &amp; Found Portal"
+    heading = "AirFind: Campus Lost &amp; Found"
     subtitle = ""
     footer_note = ""
     label_colour = colors.HexColor("#eef2f7")

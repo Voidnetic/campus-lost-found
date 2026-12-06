@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Lost &amp; Found{% endblock %} | Air University H-11</title>
+  <title>{% block title %}Lost &amp; Found{% endblock %} | AirFind</title>
   <link rel="icon" href="{% static 'portal/img/au-emblem.png' %}">
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
   <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
@@ -36,7 +36,7 @@
       <div>
         <div class="brand-name">Air University</div>
         <div class="brand-rule"></div>
-        <div class="brand-sub">Lost &amp; Found Portal &middot; H-11 Campus</div>
+        <div class="brand-sub">AirFind &middot; Lost &amp; Found, H-11 Campus</div>
       </div>
     </a>
     <form class="masthead-search d-none d-lg-flex ms-auto" action="{% url 'item_list' %}" method="get" role="search">
@@ -154,7 +154,7 @@
       </div>
     </div>
     <div class="d-flex flex-wrap justify-content-between gap-2 mt-5 pt-3 border-top border-secondary fine">
-      <span>&copy; {% now "Y" %} Lost &amp; Found Portal, Air University H-11 Campus</span>
+      <span>&copy; {% now "Y" %} AirFind, the Lost &amp; Found Portal for Air University H-11 Campus</span>
       <span>Student semester project. Not an official Air University service.</span>
     </div>
   </div>
