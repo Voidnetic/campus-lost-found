@@ -8,8 +8,14 @@
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
   <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
   <link href="{% static 'portal/style.css' %}" rel="stylesheet">
+  <link href="{% static 'portal/motion.css' %}" rel="stylesheet">
+  <script>
+    // first visit of the session: hold the page for the logo intro (site.js releases it)
+    if (!sessionStorage.getItem("au-intro-seen") && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      document.documentElement.classList.add("intro-pending");
+  </script>
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100" data-static="{% static '' %}">
 {% block page %}
 <!-- top utility bar -->
 <div class="topbar py-2 d-none d-md-block">
@@ -26,7 +32,7 @@
 <header class="masthead py-3">
   <div class="container d-flex align-items-center flex-wrap gap-3">
     <a class="brand" href="{% url 'home' %}">
-      <img src="{% static 'portal/img/au-emblem.png' %}" alt="Air University emblem">
+      <span class="logo3d" data-depth="6"><img src="{% static 'portal/img/au-emblem.png' %}" alt="Air University emblem"></span>
       <div>
         <div class="brand-name">Air University</div>
         <div class="brand-rule"></div>
@@ -118,7 +124,7 @@
   <div class="container">
     <div class="row g-4">
       <div class="col-lg-3">
-        <div class="seal mb-3"><img src="{% static 'portal/img/au-emblem-white.png' %}" alt="Air University emblem"></div>
+        <div class="seal mb-3"><span class="logo3d" data-depth="8"><img src="{% static 'portal/img/au-emblem-white.png' %}" alt="Air University emblem"></span></div>
         <div class="text-white fw-semibold">Air University</div>
         <div>H-11 Campus, Islamabad</div>
         <div class="mt-2">Lost &amp; Found desk: Student Helpdesk</div>
@@ -156,5 +162,6 @@
 {% endblock %}
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 {% block scripts %}{% endblock %}
+<script src="{% static 'portal/site.js' %}"></script>
 </body>
 </html>

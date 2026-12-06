@@ -6,30 +6,40 @@
 
 {% block hero %}
 <section class="hero-au">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-particles" aria-hidden="true">
+    {% for left, dur, delay in particles %}<span style="left: {{ left }}%; animation-duration: {{ dur }}s; animation-delay: {{ delay }}s"></span>{% endfor %}
+  </div>
   <div class="hero-watermark" aria-hidden="true">LOST &amp; FOUND</div>
-  <img class="hero-emblem" src="{% static 'portal/img/au-emblem-white.png' %}" alt="" aria-hidden="true">
   <div class="container hero-content">
     <div class="row align-items-end g-4">
-      <div class="col-lg-9">
+      <div class="col-lg-7">
         <div class="hero-eyebrow mb-2"><i class="bi bi-mortarboard-fill"></i> Welcome to Air University, H-11 Campus</div>
-        <h1 class="hero-title mb-4">Lost something on campus? Let's find it.</h1>
+        <h1 class="hero-title mb-4" data-split>Lost something on campus? Let's <span class="hl">find it.</span></h1>
         <form action="{% url 'item_list' %}" method="get" class="hero-search d-flex flex-column flex-sm-row gap-2 mb-3">
           <input class="form-control" name="q" placeholder="Search: ID card, USB, calculator, bottle..." aria-label="Search items">
-          <select class="form-select" name="kind" style="max-width: 11rem" aria-label="Lost or found">
+          <select class="form-select" name="kind" aria-label="Lost or found">
             <option value="">Lost &amp; found</option><option value="found">Found items</option><option value="lost">Lost items</option>
           </select>
           <button class="btn btn-gold px-4"><i class="bi bi-search"></i> Search</button>
         </form>
-        <div class="d-flex flex-wrap gap-2">
+        <div class="hero-actions d-flex flex-wrap align-items-center gap-2">
           <a href="{% url 'item_create' %}?kind=lost" class="btn btn-gold">I lost something <i class="bi bi-arrow-right-short"></i></a>
           <a href="{% url 'item_create' %}?kind=found" class="btn btn-outline-light">I found something</a>
+          <a href="#how-it-works" class="text-white ms-sm-2 small fw-semibold"><i class="bi bi-play-circle"></i> How it works</a>
         </div>
       </div>
-      <div class="col-lg-3 text-lg-end d-none d-lg-block">
-        <a class="hero-side d-inline-block" href="#how-it-works">
-          <span class="ring"><i class="bi bi-play-fill"></i></span>
-          <div class="mt-2 fw-semibold">How it works</div>
-        </a>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <div class="hero-card-wrap">
+          <div class="hero-card-frame" aria-hidden="true"></div>
+          <div class="hero-card">
+            <img class="hero-card-photo" src="{% static 'portal/img/campus-tower.jpg' %}" alt="Air University H-11 tower">
+            <div class="hero-card-glare" aria-hidden="true"></div>
+            <div class="hero-chip chip-1"><i class="bi bi-box-seam"></i><span><strong>{{ stats.found }}</strong> found items</span></div>
+            <div class="hero-chip chip-2"><i class="bi bi-arrow-repeat"></i><span><strong>{{ stats.returned }}</strong> returned</span></div>
+            <div class="hero-chip chip-3"><i class="bi bi-magic"></i><span>Smart match alerts</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

@@ -55,6 +55,7 @@ a { text-underline-offset: 3px; }
 .masthead { background: #fff; }
 .brand { display: flex; align-items: center; gap: .9rem; text-decoration: none; }
 .brand img { height: 64px; width: auto; }
+.brand .logo3d { flex: none; }
 .brand-name { font-family: var(--serif); font-size: 1.75rem; color: var(--au); letter-spacing: .06em;
   line-height: 1; text-transform: uppercase; }
 .brand-sub { font-family: var(--serif); font-style: italic; color: #445; font-size: .98rem; margin-top: .3rem; }
@@ -71,14 +72,7 @@ a { text-underline-offset: 3px; }
 .mainnav .badge { font-size: .7rem; }
 
 /* ---------- hero (big serif watermark) ---------- */
-.hero-au {
-  position: relative; overflow: hidden; color: #fff; min-height: 520px; display: flex; align-items: flex-end;
-  /* overlay, then the campus photo (add portal/static/portal/img/campus.jpg), then a fallback gradient */
-  background:
-    linear-gradient(180deg, rgba(0, 48, 84, .35) 0%, rgba(0, 35, 64, .9) 100%),
-    url("img/campus.jpg") center 35% / cover no-repeat,
-    radial-gradient(circle at 75% 30%, #1b78b8 0%, #005c99 35%, #00335a 75%, #0b2a47 100%);
-}
+.hero-au { position: relative; overflow: hidden; color: #fff; display: flex; align-items: flex-end; }
 .hero-watermark {
   position: absolute; top: 2.2rem; left: 0; right: 0; text-align: center; pointer-events: none;
   font-family: var(--serif); font-weight: 700; font-size: clamp(2.2rem, 11vw, 10rem); line-height: 1;
@@ -86,13 +80,14 @@ a { text-underline-offset: 3px; }
   background: linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.04) 85%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.hero-emblem { position: absolute; right: 4%; top: 30%; width: min(34vw, 420px); opacity: .14; pointer-events: none; }
 .hero-content { position: relative; z-index: 1; padding-top: 9rem; padding-bottom: 3rem; width: 100%; }
 .hero-eyebrow { font-size: .95rem; letter-spacing: .02em; color: #dbe8f3; }
 .hero-title { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.12; max-width: 14em; }
 .hero-search { max-width: 640px; }
 .hero-search .form-control, .hero-search .form-select { border: 0; border-radius: 0; height: 3rem; }
-.hero-search .btn { border-radius: 0; height: 3rem; white-space: nowrap; }
+.hero-search .btn { border-radius: 0; height: 3rem; white-space: nowrap; flex: none; }
+.hero-search .form-control { min-width: 0; }
+@media (min-width: 576px) { .hero-search .form-select { flex: 0 0 10rem; } }
 .hero-side { text-align: center; color: #fff; text-decoration: none; }
 .hero-side .ring { width: 74px; height: 74px; border-radius: 50%; border: 2px solid rgba(255,255,255,.7);
   display: inline-flex; align-items: center; justify-content: center; font-size: 1.6rem; transition: .2s; }

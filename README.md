@@ -10,6 +10,16 @@ The site uses Air University branding: the logo blue (`#005C99`), a navy top bar
 - **Homepage**: top link bar, logo header with search, blue main menu, a full-width campus photo banner with a large "LOST & FOUND" watermark, tabs (Lost something / Found something / Claim & collect / Helpdesk staff), "Recently Found" and "Recently Lost" cards, three feature cards, a "right now" stats strip and a large footer.
 - **Login and sign-up**: split screen, with the logo in a rounded tile on the left and the form on the right over a faint emblem pattern.
 
+### Animations
+
+All in `portal/static/portal/motion.css` and `site.js` (no extra libraries):
+- A short logo intro the first time the site is opened in a browser session (click to skip).
+- The AU logo is drawn in 3D (stacked layers) and turns with the mouse; the footer seal spins slowly.
+- Homepage banner: the photo and the "LOST & FOUND" watermark move with the mouse and on scroll, the headline words slide up, and a floating tower photo card tilts in 3D with stat chips popping out of it.
+- Cards and sections fade in as you scroll, numbers count up, item cards tilt under the mouse, and the menu sticks to the top.
+- Login/sign-up: slow zoom on the campus photo and the form fields slide in one by one.
+- Everything is switched off for people who turn on "reduce motion" in their system settings.
+
 Fonts, Bootstrap, icons and Chart.js are bundled in `portal/static/vendor/`, so the site works without internet (handy for a demo on bad Wi-Fi).
 
 ### Campus photos

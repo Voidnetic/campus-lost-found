@@ -38,6 +38,8 @@ def home(request):
         "categories": categories, "search_form": ItemSearchForm(),
         "avg_return_days": round(avg.total_seconds() / 86400, 1) if avg else None,
         "zone_count": CampusLocation.objects.values("zone").distinct().count(),
+        # (left %, duration s, delay s) for the floating sparkles in the hero
+        "particles": [(5 + i * 6.3 % 90, 9 + i % 5 * 2, -(i * 1.7)) for i in range(14)],
     })
 
 

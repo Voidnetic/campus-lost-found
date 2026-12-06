@@ -2,8 +2,8 @@
 {% load static %}
 {% block page %}
 <div class="auth-wrap">
-  <aside class="auth-side">
-    <a href="{% url 'home' %}" class="auth-tile" aria-label="Back to home"><img src="{% static 'portal/img/au-logo.png' %}" alt="Air University logo"></a>
+  <aside class="auth-side" data-tilt-area>
+    <a href="{% url 'home' %}" class="auth-tile" aria-label="Back to home"><span class="logo3d" data-depth="8" data-tilt-area><img src="{% static 'portal/img/au-emblem.png' %}" alt="Air University logo"></span></a>
     <div class="auth-uni">Air University<br>H-11 Campus</div>
     <div class="auth-portal">Lost &amp; Found Portal</div>
   </aside>
