@@ -11,32 +11,34 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from . import reports
+from .reports import (AverageReturnTime, ItemsByCategory, ItemsByZone, MonthlyTrend,
+                      StaffPerformance, StaleFoundItems, Summary, TopReporters)
 from .decorators import admin_required, helpdesk_required
 from .forms import (CategoryForm, ClaimForm, ClaimReviewForm, HandoverForm, ItemForm,
                     ItemSearchForm, LocationForm, ProfileForm, SignUpForm, UserRoleForm)
-from .matching import find_matches, send_match_alerts
+from .matching import Matcher, MatchNotifier
 from .models import (CampusLocation, Category, Claim, HandoverLog, Item, ItemImage,
                      Notification, User)
-from .pdf import handover_slip
-from .services import WorkflowError, can_claim, record_handover, review_claim, submit_claim
+from .pdf import HandoverSlip
+from .services import ClaimWorkflow, WorkflowError
+
+workflow = ClaimWorkflow()
 
 
 # ---------------------------------------------------------------- public
 
 def home(request):
-    stats = reports.summary()
+    stats = Summary().run()
     open_items = Item.objects.filter(status=Item.Status.OPEN).select_related("category", "location")
     recent_found = open_items.filter(kind=Item.Kind.FOUND).prefetch_related("images")[:6]
     recent_lost = open_items.filter(kind=Item.Kind.LOST)[:4]
     categories = Category.objects.annotate(
         open_count=Count("items", filter=Q(items__status=Item.Status.OPEN))
     ).order_by("-open_count")[:7]
-    avg = reports.average_return_time()
     return render(request, "portal/home.html", {
         "stats": stats, "recent_found": recent_found, "recent_lost": recent_lost,
         "categories": categories, "search_form": ItemSearchForm(),
-        "avg_return_days": round(avg.total_seconds() / 86400, 1) if avg else None,
+        "avg_return_days": AverageReturnTime().days(),
         "zone_count": CampusLocation.objects.values("zone").distinct().count(),
         # (left %, duration s, delay s) for the floating sparkles in the hero
         "particles": [(5 + i * 6.3 % 90, 9 + i % 5 * 2, -(i * 1.7)) for i in range(14)],
@@ -91,13 +93,13 @@ def item_detail(request, pk):
         ctx.update({
             "is_owner": is_owner,
             "can_edit": is_owner or user.is_helpdesk,
-            "can_claim": can_claim(user, item),
+            "can_claim": workflow.can_claim(user, item),
             "my_claim": item.claims.filter(claimant=user).first(),
         })
         if is_owner or user.is_helpdesk:
             ctx["claims"] = item.claims.select_related("claimant", "reviewed_by")
             if item.is_open:
-                ctx["matches"] = find_matches(item)
+                ctx["matches"] = Matcher().find(item)
     return render(request, "portal/item_detail.html", ctx)
 
 
@@ -117,7 +119,7 @@ def dashboard(request):
         ctx["awaiting_handover"] = (Claim.objects.filter(status=Claim.Status.APPROVED,
                                                          handover__isnull=True)
                                     .select_related("item", "claimant")[:10])
-        ctx["stats"] = reports.summary()
+        ctx["stats"] = Summary().run()
     return render(request, "portal/dashboard.html", ctx)
 
 
@@ -131,7 +133,7 @@ def item_create(request):
         item.save()
         for photo in form.cleaned_data["photos"]:
             ItemImage.objects.create(item=item, image=photo)
-        count = send_match_alerts(item)
+        count = MatchNotifier().notify(item)
         if count:
             messages.info(request, f"We found {count} possible match(es)! Check your notifications.")
         messages.success(request, "Your report has been posted.")
@@ -184,13 +186,13 @@ def item_close(request, pk):
 @login_required
 def claim_create(request, pk):
     item = get_object_or_404(Item, pk=pk)
-    if not can_claim(request.user, item):
+    if not workflow.can_claim(request.user, item):
         messages.error(request, "You cannot claim this item.")
         return redirect(item)
     form = ClaimForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
-            submit_claim(request.user, item, form.cleaned_data["proof"])
+            workflow.submit(request.user, item, form.cleaned_data["proof"])
         except WorkflowError as e:
             messages.error(request, str(e))
         else:
@@ -257,7 +259,7 @@ def claim_review(request, pk):
     review_form = ClaimReviewForm(request.POST or None)
     if request.method == "POST" and review_form.is_valid():
         try:
-            review_claim(claim, request.user, review_form.cleaned_data["decision"],
+            workflow.review(claim, request.user, review_form.cleaned_data["decision"],
                          review_form.cleaned_data["note"])
         except WorkflowError as e:
             messages.error(request, str(e))
@@ -282,7 +284,7 @@ def handover_create(request, pk):
     form = HandoverForm(request.POST)
     if form.is_valid():
         try:
-            record_handover(claim, request.user, **form.cleaned_data)
+            workflow.hand_over(claim, request.user, **form.cleaned_data)
         except WorkflowError as e:
             messages.error(request, str(e))
         else:
@@ -298,7 +300,7 @@ def handover_pdf(request, pk):
         "claim__item__category", "claim__item__location", "claim__claimant", "handed_over_by"), pk=pk)
     if not (request.user.is_helpdesk or log.claim.claimant_id == request.user.id):
         raise PermissionDenied
-    response = HttpResponse(handover_slip(log), content_type="application/pdf")
+    response = HttpResponse(HandoverSlip(log).render(), content_type="application/pdf")
     response["Content-Disposition"] = f'inline; filename="handover-HO-{log.pk:05d}.pdf"'
     return response
 
@@ -312,27 +314,28 @@ def handover_list(request):
 
 @helpdesk_required
 def report_dashboard(request):
-    by_category = list(reports.items_by_category())
-    by_zone = list(reports.items_by_zone())
-    trend = list(reports.monthly_trend())
-    avg = reports.average_return_time()
+    # Each report is an object with the same interface (run / chart), so the
+    # view treats them all alike. OOP: POLYMORPHISM.
+    by_category, by_zone, trend = ItemsByCategory(), ItemsByZone(), MonthlyTrend()
+    category_rows, zone_rows = by_category.run(), by_zone.run()
+    cat_chart, zone_chart, month_chart = by_category.chart(category_rows), by_zone.chart(zone_rows), trend.chart()
     return render(request, "portal/reports.html", {
-        "stats": reports.summary(),
-        "by_category": by_category,
-        "by_zone": by_zone,
-        "avg_return_days": round(avg.total_seconds() / 86400, 1) if avg else None,
-        "stale": reports.stale_found_items()[:10],
-        "staff": reports.staff_performance(),
-        "top_reporters": reports.top_reporters(),
+        "stats": Summary().run(),
+        "by_category": category_rows,
+        "by_zone": zone_rows,
+        "avg_return_days": AverageReturnTime().days(),
+        "stale": StaleFoundItems().query()[:10],
+        "staff": StaffPerformance().run(),
+        "top_reporters": TopReporters().run(),
         "chart": {
-            "cat_labels": [c.name for c in by_category],
-            "cat_lost": [c.lost for c in by_category],
-            "cat_found": [c.found for c in by_category],
-            "zone_labels": [z["zone"] for z in by_zone],
-            "zone_total": [z["total"] for z in by_zone],
-            "month_labels": [t["month"].strftime("%b %Y") for t in trend],
-            "month_lost": [t["lost"] for t in trend],
-            "month_found": [t["found"] for t in trend],
+            "cat_labels": cat_chart["labels"],
+            "cat_lost": cat_chart["lost"],
+            "cat_found": cat_chart["found"],
+            "zone_labels": zone_chart["labels"],
+            "zone_total": zone_chart["total"],
+            "month_labels": month_chart["labels"],
+            "month_lost": month_chart["lost"],
+            "month_found": month_chart["found"],
         },
     })
 

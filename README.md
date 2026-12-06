@@ -172,17 +172,29 @@ All 40 other seeded students use the password `student123`. Change these before 
 
 ## Reports and the "complex queries"
 
-All are in `portal/reports.py`, written with the Django ORM. Print the SQL in `python manage.py shell` with `print(reports.items_by_zone().query)`.
+All are in `portal/reports.py`, written with the Django ORM. Each one is a `Report` subclass. Print its SQL in `python manage.py shell` with `from portal.reports import Report` then `print(Report.get("by-zone").sql())`.
 
-1. `items_by_category`: lost/found/returned per category (JOIN + GROUP BY + conditional COUNT)
-2. `items_by_zone`: hotspots per campus zone (GROUP BY on a joined column)
-3. `monthly_trend`: lost vs found per month (date truncation + GROUP BY)
-4. `average_return_time`: average time from report to handover (JOIN across items → claims → handover_logs)
-5. `stale_found_items`: found items unclaimed for 14+ days (NOT EXISTS subquery)
-6. `staff_performance`: claims reviewed and handovers per staff member
-7. `top_reporters`: users who handed in the most found items
+1. `ItemsByCategory`: lost/found/returned per category (JOIN + GROUP BY + conditional COUNT)
+2. `ItemsByZone`: hotspots per campus zone (GROUP BY on a joined column)
+3. `MonthlyTrend`: lost vs found per month (date truncation + GROUP BY)
+4. `AverageReturnTime`: average time from report to handover (JOIN across items → claims → handover_logs)
+5. `StaleFoundItems`: found items unclaimed for 14+ days (NOT EXISTS subquery)
+6. `StaffPerformance`: claims reviewed and handovers per staff member
+7. `TopReporters`: users who handed in the most found items
 
 ![Reports](docs/screenshots/5-reports.png)
+
+## Object-oriented design
+
+The project's own logic is written as classes. [`docs/OOP_MAP.md`](docs/OOP_MAP.md) lists every OOP concept with its file and line number, for the report and the viva.
+
+| Module | Classes | Shows |
+|---|---|---|
+| `matching.py` | `MatchRule` (abstract) and 5 rule subclasses, `ItemPair`, `Matcher`, `Match`, `MatchNotifier` | Abstraction, inheritance (multilevel), polymorphism, encapsulation, composition, operator overloading |
+| `services.py` | `ClaimWorkflow`, `ClaimDecision` (abstract) with `Approval` and `Rejection`, `NotifyMixin`, `WorkflowError` | Encapsulation, polymorphism, mixins, template method, custom exception |
+| `reports.py` | `Report` (abstract), `ChartReport`, 8 report classes | Abstraction, inheritance, polymorphism, self-registering subclasses |
+| `pdf.py` | `PdfDocument` (abstract), `HandoverSlip` | Template method, inheritance |
+| `models.py`, `forms.py` | 8 models (`User` extends `AbstractUser`), forms with `BootstrapMixin` | Inheritance, multiple inheritance, properties |
 
 ## Tests
 
@@ -190,10 +202,11 @@ All are in `portal/reports.py`, written with the Django ORM. Print the SQL in `p
 python manage.py test
 ```
 
-30 tests in `portal/tests.py`:
+36 tests in `portal/tests.py`:
 - **Unit**: tokenizer, scoring, match rules (same category + zone alone isn't enough, colour alone isn't enough, place names aren't counted twice, own/closed/old items ignored).
 - **Workflow**: the full claim → approve → handover flow; you can't claim your own item, claim twice, claim a *lost* report, hand over an unapproved claim, or review a claim twice; approving one claim rejects the rest.
 - **Security**: anonymous users are redirected to login; a student gets 403 on helpdesk/admin pages; staff can't manage users; you can't edit someone else's item or download someone else's slip.
+- **OOP design**: abstract classes can't be created, a new rule plugs into the matcher, the score equals the sum of the rules, matches sort by score, the right decision class is chosen, all reports share one interface.
 - **Integration**: sign-up, reporting with a photo and getting an alert, rejecting a fake image and a future date, search filters, reports page and CSV.
 
 ## Security checklist
@@ -214,10 +227,10 @@ campus-lost-found/
 ├── lostfound/              settings, root urls
 ├── portal/
 │   ├── models.py           the 8 tables
-│   ├── matching.py         smart match alerts
-│   ├── services.py         claim/handover rules (transactions)
-│   ├── reports.py          report queries
-│   ├── pdf.py              handover slip
+│   ├── matching.py         smart match alerts (MatchRule classes, Matcher)
+│   ├── services.py         claim/handover rules (ClaimWorkflow, Approval/Rejection)
+│   ├── reports.py          report queries (Report classes)
+│   ├── pdf.py              handover slip (PdfDocument, HandoverSlip)
 │   ├── forms.py            forms + upload validation
 │   ├── decorators.py       role-based access
 │   ├── views.py, urls.py
@@ -226,7 +239,9 @@ campus-lost-found/
 │   ├── templates/          Bootstrap 5 pages, split-screen login/sign-up, 403/404/500
 │   └── static/             theme CSS, logo files, campus photos (img/), and bundled
 │                           Bootstrap, Bootstrap Icons, Chart.js and fonts (vendor/)
-└── docs/screenshots/
+└── docs/
+    ├── OOP_MAP.md          every OOP concept with file and line
+    └── screenshots/
 ```
 
 ## Deploying (optional)

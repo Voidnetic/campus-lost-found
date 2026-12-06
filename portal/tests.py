@@ -274,3 +274,64 @@ class ViewFlowTests(BaseData):
         self.client.force_login(self.admin)
         self.client.post(reverse("manage_delete", args=["categories", self.calc.pk]))
         self.assertTrue(Category.objects.filter(pk=self.calc.pk).exists())
+
+
+class OOPDesignTests(BaseData):
+    """Checks the class design itself: abstract bases, overriding, polymorphism."""
+
+    def test_abstract_base_classes_cannot_be_created(self):
+        from .matching import MatchRule
+        from .pdf import PdfDocument
+        from .reports import Report
+        from .services import ClaimDecision
+        for abstract in (MatchRule, Report, ClaimDecision, PdfDocument):
+            with self.assertRaises(TypeError):
+                abstract()
+
+    def test_custom_rule_plugs_into_matcher(self):
+        from .matching import Matcher, MatchRule
+
+        class AlwaysTen(MatchRule):
+            label = "always ten"
+
+            def points(self, pair):
+                return 10
+
+        lost = self.make_item("lost", "Casio calculator", self.owner)
+        found = self.make_item("found", "Bike keys", self.finder, category=self.keys, location=self.gym)
+        self.assertEqual(Matcher(rules=[AlwaysTen()]).score(lost, found)[0], 10)
+
+    def test_score_is_sum_of_rule_breakdown(self):
+        from .matching import Matcher
+        lost = self.make_item("lost", "Casio calculator", self.owner, keywords="casio")
+        found = self.make_item("found", "Casio calculator", self.finder, keywords="casio")
+        matcher = Matcher()
+        self.assertEqual(sum(matcher.breakdown(lost, found).values()), matcher.score(lost, found)[0])
+
+    def test_matches_sort_by_score_and_unpack_like_tuples(self):
+        from .matching import Match
+        a = self.make_item("found", "A", self.finder)
+        low, high = Match(5, a, ["x"]), Match(9, a, ["y"])
+        self.assertEqual(sorted([low, high], reverse=True)[0], high)
+        item, score, shared = high
+        self.assertEqual((item, score, shared), (a, 9, ["y"]))
+
+    def test_decision_class_is_chosen_by_status(self):
+        from .services import Approval, ClaimDecision, Rejection, WorkflowError
+        self.assertIsInstance(ClaimDecision.for_status(Claim.Status.APPROVED), Approval)
+        self.assertIsInstance(ClaimDecision.for_status(Claim.Status.REJECTED), Rejection)
+        with self.assertRaises(WorkflowError):
+            ClaimDecision.for_status("maybe")
+
+    def test_reports_register_themselves_and_share_one_interface(self):
+        from .reports import ChartReport, Report
+        self.make_item("lost", "Casio calculator", self.owner)
+        reports = Report.all()
+        self.assertEqual(len(reports), 8)
+        for report in reports:
+            self.assertTrue(report.sql().startswith("SELECT"))
+            report.run()
+        chart = Report.get("by-category").chart()
+        self.assertIsInstance(Report.get("by-category"), ChartReport)
+        self.assertEqual(chart["labels"], ["Calculators"])
+        self.assertEqual(chart["lost"], [1])
