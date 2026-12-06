@@ -17,7 +17,7 @@ the people involved (MatchNotifier).
 
 OOP: ABSTRACTION + INHERITANCE + POLYMORPHISM (MatchRule and its subclasses),
 ENCAPSULATION (ItemPair, Matcher), COMPOSITION (Matcher has a list of rules,
-MatchNotifier has a Matcher), DUNDER METHODS / OPERATOR OVERLOADING (Match).
+MatchNotifier has a Matcher and a Notifier), DUNDER METHODS / OPERATOR OVERLOADING (Match).
 """
 import re
 from abc import ABC, abstractmethod
@@ -28,6 +28,7 @@ from functools import cached_property
 from django.conf import settings
 
 from .models import Item, Notification
+from .notifications import Notifier
 
 STOPWORDS = {
     "a", "an", "the", "and", "or", "of", "in", "on", "at", "to", "for", "with",
@@ -272,8 +273,9 @@ class Matcher:
 class MatchNotifier:
     """Sends match alerts to both people. OOP: COMPOSITION (it has a Matcher)."""
 
-    def __init__(self, matcher=None):
+    def __init__(self, matcher=None, notifier=None):
         self.matcher = matcher or Matcher()
+        self.notifier = notifier or Notifier()
 
     def notify(self, item):
         """Notify both reporters about each match. Returns how many matches were found."""
@@ -283,22 +285,19 @@ class MatchNotifier:
             self._send(lost, found, match.shared)
         return len(matches)
 
-    @staticmethod
-    def _send(lost, found, shared):
+    def _send(self, lost, found, shared):
         words = ", ".join(shared[:4]) or "same category and zone"
-        Notification.objects.create(
-            user=lost.reported_by,
-            kind=Notification.Kind.MATCH,
-            item=found,
-            message=f'A found item "{found.title}" at {found.location.name} may be yours '
-                    f"(matched on: {words}).",
+        self.notifier.send(
+            lost.reported_by,
+            f'A found item "{found.title}" at {found.location.name} may be yours '
+            f"(matched on: {words}).",
+            kind=Notification.Kind.MATCH, item=found,
         )
-        Notification.objects.create(
-            user=found.reported_by,
-            kind=Notification.Kind.MATCH,
-            item=lost,
-            message=f'Someone lost "{lost.title}" near {lost.location.zone}. '
-                    f"It may be the item you found.",
+        self.notifier.send(
+            found.reported_by,
+            f'Someone lost "{lost.title}" near {lost.location.zone}. '
+            f"It may be the item you found.",
+            kind=Notification.Kind.MATCH, item=lost,
         )
 
 

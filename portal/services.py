@@ -18,6 +18,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import Claim, HandoverLog, Item, Notification
+from .notifications import Notifier
 
 
 class WorkflowError(Exception):
@@ -28,15 +29,16 @@ class WorkflowError(Exception):
 
 
 class NotifyMixin:
-    """Gives any class a short way to send a notification.
+    """Gives any class a short way to send a notification (on the site and by email).
 
     OOP: MIXIN (multiple inheritance). Added to classes that also have another
-    parent, e.g. `class Approval(NotifyMixin, ClaimDecision)`.
+    parent, e.g. `class ClaimDecision(NotifyMixin, ABC)`.
     """
 
-    @staticmethod
-    def _notify(user, item, message, kind=Notification.Kind.CLAIM):
-        Notification.objects.create(user=user, kind=kind, item=item, message=message)
+    notifier = Notifier()
+
+    def _notify(self, user, item, message, kind=Notification.Kind.CLAIM):
+        self.notifier.send(user, message, kind=kind, item=item)
 
 
 # ---------------------------------------------------------------- review decisions

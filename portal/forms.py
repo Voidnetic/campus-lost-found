@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm, UserCreationForm
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
@@ -62,6 +62,19 @@ class SignUpForm(BootstrapMixin, UserCreationForm):
         if User.objects.filter(email__iexact=email).exists():
             raise ValidationError("An account with this email already exists.")
         return email
+
+
+class StyledPasswordChangeForm(BootstrapMixin, PasswordChangeForm):
+    """Django's change-password form with the site's styling. OOP: MIXIN."""
+
+
+class StyledSetPasswordForm(BootstrapMixin, SetPasswordForm):
+    """The 'choose a new password' form from a reset link, with the site's styling."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].help_text = "At least 8 characters, not only numbers."
+        self.fields["new_password2"].label = "Confirm new password"
 
 
 class ProfileForm(BootstrapMixin, forms.ModelForm):

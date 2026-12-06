@@ -335,3 +335,94 @@ class OOPDesignTests(BaseData):
         self.assertIsInstance(Report.get("by-category"), ChartReport)
         self.assertEqual(chart["labels"], ["Calculators"])
         self.assertEqual(chart["lost"], [1])
+
+
+class LoginAndEmailTests(BaseData):
+    """Logging in with an email address, password reset by email, and alert emails."""
+
+    def setUp(self):
+        self.owner.email = "Ali.Khan@mail.com"
+        self.owner.save()
+        self.finder.email = "finder@mail.com"
+        self.finder.save()
+
+    def test_login_with_username_or_email_any_case(self):
+        for login_name in ("owner", "OWNER", "ali.khan@mail.com", "Ali.Khan@mail.com"):
+            response = self.client.post("/accounts/login/", {"username": login_name, "password": "pass12345"})
+            self.assertRedirects(response, "/dashboard/", fetch_redirect_response=False, msg_prefix=login_name)
+            self.client.logout()
+
+    def test_login_fails_with_wrong_password_or_unknown_email(self):
+        for login_name, password in (("ali.khan@mail.com", "wrong"), ("nobody@mail.com", "pass12345")):
+            response = self.client.post("/accounts/login/", {"username": login_name, "password": password})
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, "Wrong username, email or password")
+
+    @override_settings(EMAIL_ENABLED=True)
+    def test_password_reset_by_email(self):
+        from django.core import mail
+        response = self.client.post("/accounts/password_reset/", {"email": "ali.khan@mail.com"})
+        self.assertRedirects(response, "/accounts/password_reset/done/")
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ["Ali.Khan@mail.com"])
+        self.assertIn("Your username is: owner", message.body)
+        link = next(line for line in message.body.splitlines() if "/accounts/reset/" in line)
+        path = link.split("testserver", 1)[1]
+        response = self.client.get(path, follow=True)  # Django swaps the token for a session
+        self.assertContains(response, "New Password")
+        response = self.client.post(response.redirect_chain[-1][0],
+                                    {"new_password1": "Fresh-pass-2026", "new_password2": "Fresh-pass-2026"})
+        self.assertRedirects(response, "/accounts/reset/done/")
+        self.assertTrue(self.client.login(username="ali.khan@mail.com", password="Fresh-pass-2026"))
+
+    @override_settings(EMAIL_ENABLED=False)
+    def test_password_reset_explains_when_email_is_off(self):
+        from django.core import mail
+        response = self.client.post("/accounts/password_reset/", {"email": "ali.khan@mail.com"})
+        self.assertContains(response, "can't send emails yet")
+        self.assertEqual(len(mail.outbox), 0)
+
+    @override_settings(EMAIL_ENABLED=True, SITE_URL="https://airfind.example")
+    def test_match_alert_is_emailed_to_both_people(self):
+        from django.core import mail
+        self.make_item("lost", "Casio calculator", self.owner, keywords="casio")
+        found = self.make_item("found", "Casio calculator", self.finder, keywords="casio")
+        with self.captureOnCommitCallbacks(execute=True):
+            send_match_alerts(found)
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["Ali.Khan@mail.com", "finder@mail.com"])
+        to_owner = next(m for m in mail.outbox if m.to == ["Ali.Khan@mail.com"])
+        self.assertIn(f"https://airfind.example/items/{found.pk}/", to_owner.body)
+        self.assertEqual(to_owner.subject, "AirFind: Possible match")
+
+    @override_settings(EMAIL_ENABLED=True)
+    def test_claim_update_is_emailed_and_still_shown_on_site(self):
+        from django.core import mail
+        found = self.make_item("found", "Casio calculator", self.finder)
+        with self.captureOnCommitCallbacks(execute=True):
+            submit_claim(self.owner, found, "Name scratched on the back cover")
+        self.assertEqual([m.to for m in mail.outbox], [["finder@mail.com"]])
+        self.assertTrue(Notification.objects.filter(user=self.finder, kind="claim").exists())
+
+    @override_settings(EMAIL_ENABLED=True)
+    def test_no_email_when_muted_or_address_is_fake(self):
+        from django.core import mail
+
+        from .notifications import EmailChannel, Notifier
+        with self.captureOnCommitCallbacks(execute=True):
+            with EmailChannel.muted():
+                Notifier().send(self.owner, "muted")
+            self.other.email = "other@campus.example.edu"
+            Notifier().send(self.other, "fake address")
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertEqual(Notification.objects.filter(message__in=["muted", "fake address"]).count(), 2)
+
+    @override_settings(EMAIL_ENABLED=False)
+    def test_alerts_stay_on_site_when_email_is_off(self):
+        from django.core import mail
+
+        from .notifications import Notifier
+        with self.captureOnCommitCallbacks(execute=True):
+            Notifier().send(self.owner, "hello")
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertTrue(Notification.objects.filter(user=self.owner, message="hello").exists())

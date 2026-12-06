@@ -1,7 +1,9 @@
 import csv
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
@@ -23,6 +25,31 @@ from .pdf import HandoverSlip
 from .services import ClaimWorkflow, WorkflowError
 
 workflow = ClaimWorkflow()
+
+
+# ---------------------------------------------------------------- accounts
+
+class PasswordResetRequestView(auth_views.PasswordResetView):
+    """"Forgot password?" page: emails a reset link.
+
+    OOP: INHERITANCE + METHOD OVERRIDING. Django's PasswordResetView does the
+    work (tokens, finding the account, the email); this subclass only sets our
+    templates and refuses politely when the site cannot send email.
+    """
+
+    template_name = "registration/password_reset_form.html"
+    email_template_name = "registration/password_reset_email.txt"
+    subject_template_name = "registration/password_reset_subject.txt"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["email_enabled"] = settings.EMAIL_ENABLED
+        return ctx
+
+    def form_valid(self, form):
+        if not settings.EMAIL_ENABLED:
+            return self.render_to_response(self.get_context_data(form=form))
+        return super().form_valid(form)
 
 
 # ---------------------------------------------------------------- public

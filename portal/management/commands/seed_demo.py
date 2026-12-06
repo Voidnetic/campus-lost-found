@@ -12,6 +12,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from portal.matching import send_match_alerts
+from portal.notifications import EmailChannel
 from portal.models import (CampusLocation, Category, Claim, HandoverLog, Item, Notification,
                            User)
 from portal.services import record_handover, review_claim
@@ -117,6 +118,11 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **opts):
+        # Demo users have made-up addresses: never email them.
+        with EmailChannel.muted():
+            self._seed(opts)
+
+    def _seed(self, opts):
         rng = random.Random(42)
         if opts["reset"]:
             Notification.objects.all().delete()

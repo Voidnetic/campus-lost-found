@@ -1,0 +1,11 @@
+{% autoescape off %}Hello {{ n.user.get_full_name|default:n.user.username }},
+
+{{ n.message }}
+
+Open it on AirFind:
+{{ link }}
+
+You get these emails because you have an account on AirFind. You can also see all your alerts under the bell icon on the site.
+
+AirFind, the Lost & Found Portal for Air University H-11 Campus
+{% endautoescape %}

@@ -39,7 +39,7 @@ Without them the site still works: the banner shows a blue gradient and the logi
 
 | Area | What it does |
 |---|---|
-| Accounts | Sign up, log in/out, change password, edit profile. Passwords hashed by Django (PBKDF2). |
+| Accounts | Sign up, log in with **username or email**, change password, **forgot password by email**, edit profile. Passwords hashed by Django (PBKDF2). |
 | Roles | **Student/Faculty**, **Helpdesk Staff**, **Admin**, each with its own menu and access checks. |
 | Items (CRUD) | Report lost/found items with category, campus location, date, keywords and up to 4 photos. Edit, close or delete your own reports. |
 | Search | Keyword search plus filters for lost/found, category, campus zone and status, with pagination. |
@@ -47,7 +47,7 @@ Without them the site still works: the banner shows a blue gradient and the logi
 | Claims | Claim a found item by describing proof of ownership. One claim per person per item. |
 | Helpdesk workflow | Claim queue → approve/reject (approving one automatically rejects the others) → record handover after checking the ID card. |
 | PDF handover slip | ReportLab slip with slip/claim numbers and signature lines. |
-| Notifications | Bell with unread count; match alerts and claim updates. |
+| Notifications | Bell with unread count; match alerts and claim updates, also **sent by email** once Gmail is set up ([`docs/EMAIL_SETUP.md`](docs/EMAIL_SETUP.md)). |
 | Reports | KPI cards, three Chart.js charts, recovery table, stale items, staff activity, top finders, CSV export, print view. |
 | Admin | Manage users and roles, categories and campus locations (cannot delete one that is in use). Django admin at `/django-admin/`. |
 
@@ -194,6 +194,8 @@ The project's own logic is written as classes. [`docs/OOP_MAP.md`](docs/OOP_MAP.
 | `services.py` | `ClaimWorkflow`, `ClaimDecision` (abstract) with `Approval` and `Rejection`, `NotifyMixin`, `WorkflowError` | Encapsulation, polymorphism, mixins, template method, custom exception |
 | `reports.py` | `Report` (abstract), `ChartReport`, 8 report classes | Abstraction, inheritance, polymorphism, self-registering subclasses |
 | `pdf.py` | `PdfDocument` (abstract), `HandoverSlip` | Template method, inheritance |
+| `notifications.py` | `Channel` (abstract), `InAppChannel`, `EmailChannel`, `Notifier` | Abstraction, polymorphism, composition |
+| `backends.py` | `EmailOrUsernameBackend` extends Django's `ModelBackend` | Inheritance, method overriding |
 | `models.py`, `forms.py` | 8 models (`User` extends `AbstractUser`), forms with `BootstrapMixin` | Inheritance, multiple inheritance, properties |
 
 ## Tests
@@ -202,9 +204,10 @@ The project's own logic is written as classes. [`docs/OOP_MAP.md`](docs/OOP_MAP.
 python manage.py test
 ```
 
-36 tests in `portal/tests.py`:
+44 tests in `portal/tests.py`:
 - **Unit**: tokenizer, scoring, match rules (same category + zone alone isn't enough, colour alone isn't enough, place names aren't counted twice, own/closed/old items ignored).
 - **Workflow**: the full claim → approve → handover flow; you can't claim your own item, claim twice, claim a *lost* report, hand over an unapproved claim, or review a claim twice; approving one claim rejects the rest.
+- **Login and email**: log in with username or email in any letter case, the full password-reset-by-email flow, match and claim emails, no emails to demo addresses or when email is off.
 - **Security**: anonymous users are redirected to login; a student gets 403 on helpdesk/admin pages; staff can't manage users; you can't edit someone else's item or download someone else's slip.
 - **OOP design**: abstract classes can't be created, a new rule plugs into the matcher, the score equals the sum of the rules, matches sort by score, the right decision class is chosen, all reports share one interface.
 - **Integration**: sign-up, reporting with a photo and getting an alert, rejecting a fake image and a future date, search filters, reports page and CSV.
@@ -233,6 +236,8 @@ campus-lost-found/
 │   ├── reports.py          report queries (Report classes)
 │   ├── pdf.py              handover slip (PdfDocument, HandoverSlip)
 │   ├── forms.py            forms + upload validation
+│   ├── notifications.py    alerts on the site and by email (Notifier, channels)
+│   ├── backends.py         log in with username or email
 │   ├── decorators.py       role-based access
 │   ├── views.py, urls.py
 │   ├── tests.py
@@ -243,6 +248,7 @@ campus-lost-found/
 └── docs/
     ├── OOP_MAP.md          every OOP concept with file and line
     ├── DEPLOY_PYTHONANYWHERE.md  step-by-step guide to put the site online
+    ├── EMAIL_SETUP.md      sending real emails through Gmail
     └── screenshots/
 ```
 
@@ -254,4 +260,4 @@ Online, `.env` must have `DJANGO_DEBUG=False`, a new `DJANGO_SECRET_KEY`, the si
 
 ## Possible future work
 
-Email alerts (Django email backend), a QR code on the handover slip, auto-closing found items after 60 days with a scheduled command, image similarity for matching, and a REST API for a mobile app.
+A QR code on the handover slip, auto-closing found items after 60 days with a scheduled command, image similarity for matching, and a REST API for a mobile app.

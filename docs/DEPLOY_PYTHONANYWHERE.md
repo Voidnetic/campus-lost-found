@@ -47,6 +47,7 @@ In every step below, replace `YOURNAME` with your PythonAnywhere username.
    DJANGO_DEBUG=False
    DJANGO_ALLOWED_HOSTS=YOURNAME.pythonanywhere.com
    DJANGO_CSRF_TRUSTED_ORIGINS=https://YOURNAME.pythonanywhere.com
+   SITE_URL=https://YOURNAME.pythonanywhere.com
    DATABASE_URL=
    ```
 
@@ -145,6 +146,10 @@ Then click **Reload** on the **Web** tab. Changes don't appear until you reload.
 
 On the free plan, PythonAnywhere switches the site off after one month unless you log in and click **Run until 1 month from today** on the **Web** tab (the date is shown under "Best before date"). They email you a week before it happens. Paid plans stay on without this.
 
+## Sending real emails (optional)
+
+To make "Forgot password?" work and email people their alerts, follow [`EMAIL_SETUP.md`](EMAIL_SETUP.md): it adds two lines (`EMAIL_ADDRESS`, `EMAIL_APP_PASSWORD`) to `.env`.
+
 ## Using your own domain later
 
-A custom domain such as `h11lostfound.com` needs a paid PythonAnywhere plan. Buy the domain (Hostinger, Namecheap...), add it on the **Web** tab, and create the CNAME record PythonAnywhere shows you in the domain seller's DNS settings. Then add the domain to `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` in `.env` (separated by commas) and reload.
+A custom domain such as `h11lostfound.com` needs a paid PythonAnywhere plan. Buy the domain (Hostinger, Namecheap...), add it on the **Web** tab, and create the CNAME record PythonAnywhere shows you in the domain seller's DNS settings. Then add the domain to `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` in `.env`, change `SITE_URL` to it, (separated by commas) and reload.

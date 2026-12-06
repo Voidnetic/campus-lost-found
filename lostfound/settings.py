@@ -34,13 +34,15 @@ ALLOWED_HOSTS = config("DJANGO_ALLOWED_HOSTS", default="127.0.0.1,localhost", ca
 # Application definition
 
 INSTALLED_APPS = [
+    # First, so the portal's own account pages (login, password reset...)
+    # are used instead of the plain ones that come with Django admin.
+    "portal",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "portal",
 ]
 
 MIDDLEWARE = [
@@ -127,6 +129,8 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 AUTH_USER_MODEL = "portal.User"
+# People can log in with their username or their email address (portal/backends.py).
+AUTHENTICATION_BACKENDS = ["portal.backends.EmailOrUsernameBackend"]
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "home"
@@ -138,14 +142,40 @@ MATCH_SCORE_THRESHOLD = 5
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-# The portal sends no email yet (alerts are in-app). In development any email
-# is printed to the console; online, Django's default SMTP backend is used.
-if DEBUG:
+# Email: password reset links, and match/claim alerts sent to people's inboxes.
+# Set EMAIL_ADDRESS and EMAIL_APP_PASSWORD in .env to send through Gmail
+# (see docs/EMAIL_SETUP.md). Without them, emails are printed in the console
+# while DEBUG is on, and switched off online.
+EMAIL_ADDRESS = config("EMAIL_ADDRESS", default="")
+EMAIL_APP_PASSWORD = config("EMAIL_APP_PASSWORD", default="").replace(" ", "")
+EMAIL_CONFIGURED = bool(EMAIL_ADDRESS and EMAIL_APP_PASSWORD)
+EMAIL_ENABLED = EMAIL_CONFIGURED or DEBUG
+
+if EMAIL_CONFIGURED:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": config("EMAIL_SMTP_HOST", default="smtp.gmail.com"),
+                "port": config("EMAIL_SMTP_PORT", default=587, cast=int),
+                "username": EMAIL_ADDRESS,
+                "password": EMAIL_APP_PASSWORD,
+                "use_tls": True,
+                "timeout": 15,
+            },
+        },
+    }
+elif DEBUG:
     MAILERS = {
         "default": {
             "BACKEND": "django.core.mail.backends.console.EmailBackend",
         },
     }
+
+DEFAULT_FROM_EMAIL = f"AirFind <{EMAIL_ADDRESS or 'noreply@localhost'}>"
+# The site's address, used for links inside emails.
+SITE_URL = config("SITE_URL", default="http://127.0.0.1:8000")
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24  # reset links work for 24 hours
 
 # Static files are copied here by `python manage.py collectstatic`
 # (the web server, e.g. PythonAnywhere, serves this folder at /static/).
