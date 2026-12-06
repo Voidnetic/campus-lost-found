@@ -93,7 +93,9 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+        # Our own version: Django's flags passwords that merely share letters
+        # with the username (portal/validators.py).
+        "NAME": "portal.validators.SensibleSimilarityValidator",
     },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",

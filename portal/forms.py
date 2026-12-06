@@ -40,7 +40,7 @@ class SignUpForm(BootstrapMixin, UserCreationForm):
                   "password1": "Password"}
 
     PLACEHOLDERS = {
-        "first_name": "Ali", "last_name": "Khan", "university_id": "e.g. 231234",
+        "first_name": "Sara", "last_name": "Janjua", "university_id": "e.g. 231234",
         "department": "e.g. BS Computer Science", "email": "you@example.com",
         "username": "Choose a username", "phone": "03xx-xxxxxxx (optional)",
         "password1": "**************", "password2": "**************",

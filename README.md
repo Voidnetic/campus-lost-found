@@ -204,9 +204,10 @@ The project's own logic is written as classes. [`docs/OOP_MAP.md`](docs/OOP_MAP.
 python manage.py test
 ```
 
-44 tests in `portal/tests.py`:
+47 tests in `portal/tests.py`:
 - **Unit**: tokenizer, scoring, match rules (same category + zone alone isn't enough, colour alone isn't enough, place names aren't counted twice, own/closed/old items ignored).
 - **Workflow**: the full claim → approve → handover flow; you can't claim your own item, claim twice, claim a *lost* report, hand over an unapproved claim, or review a claim twice; approving one claim rejects the rest.
+- **Password rules**: passwords that only share letters with the username are accepted; ones containing the username, name or email are rejected.
 - **Login and email**: log in with username or email in any letter case, the full password-reset-by-email flow, match and claim emails, no emails to demo addresses or when email is off.
 - **Security**: anonymous users are redirected to login; a student gets 403 on helpdesk/admin pages; staff can't manage users; you can't edit someone else's item or download someone else's slip.
 - **OOP design**: abstract classes can't be created, a new rule plugs into the matcher, the score equals the sum of the rules, matches sort by score, the right decision class is chosen, all reports share one interface.
@@ -238,6 +239,7 @@ campus-lost-found/
 │   ├── forms.py            forms + upload validation
 │   ├── notifications.py    alerts on the site and by email (Notifier, channels)
 │   ├── backends.py         log in with username or email
+│   ├── validators.py       password rules
 │   ├── decorators.py       role-based access
 │   ├── views.py, urls.py
 │   ├── tests.py

@@ -3,6 +3,7 @@ import io
 from datetime import date, timedelta
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
@@ -426,3 +427,36 @@ class LoginAndEmailTests(BaseData):
             Notifier().send(self.owner, "hello")
         self.assertEqual(len(mail.outbox), 0)
         self.assertTrue(Notification.objects.filter(user=self.owner, message="hello").exists())
+
+
+class PasswordRuleTests(TestCase):
+    """The similarity rule rejects real look-alikes, not passwords that just share letters."""
+
+    def check(self, password, username="hassan"):
+        from .validators import SensibleSimilarityValidator
+        user = User(username=username, first_name="Sara", last_name="Janjua", email=f"{username}@gmail.com")
+        try:
+            SensibleSimilarityValidator().validate(password, user)
+            return True
+        except ValidationError:
+            return False
+
+    def test_shuffled_letters_are_allowed(self):
+        self.assertTrue(self.check("Nashas@123"))             # Django's own rule rejects this
+        self.assertTrue(self.check("Mahdeen99", username="ahmed"))
+        self.assertTrue(self.check("assar99", username="sara"))
+        self.assertTrue(self.check("Airfind2026!", username="sara"))
+
+    def test_passwords_containing_your_details_are_rejected(self):
+        self.assertFalse(self.check("hassan2026"))            # username
+        self.assertFalse(self.check("Janjua@2026"))           # last name
+        self.assertFalse(self.check("hassanx"))               # almost the username
+        self.assertFalse(self.check("gmail.com"))             # email part
+
+    def test_signup_accepts_password_that_only_shares_letters(self):
+        response = self.client.post("/signup/", {
+            "username": "hassan", "first_name": "Hassan", "last_name": "Raza", "email": "hassan@mail.com",
+            "university_id": "231234", "department": "BS CS", "phone": "",
+            "password1": "Nashas@123", "password2": "Nashas@123",
+        })
+        self.assertRedirects(response, "/dashboard/", fetch_redirect_response=False)
