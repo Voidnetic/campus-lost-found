@@ -110,6 +110,7 @@ a { text-underline-offset: 3px; }
 .link-list a:hover { color: var(--au); }
 .link-list a .count { color: #8794a3; font-size: .8rem; }
 .steps { background: #eaf2f9; height: 100%; }
+.tab-photo { width: 100%; height: 100%; min-height: 260px; object-fit: cover; }
 .step-num { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--au); color: #fff; font-weight: 700;
   display: inline-flex; align-items: center; justify-content: center; flex: none; }
 
@@ -173,16 +174,16 @@ a { text-underline-offset: 3px; }
 
 /* ---------- login / sign-up (split screen) ---------- */
 .auth-wrap { min-height: 100vh; display: flex; }
-.auth-side { flex: 0 0 38%; display: flex;
-  /* soft white wash over the campus tower photo (portal/static/portal/img/campus-tower.jpg) */
-  background: linear-gradient(rgba(255,255,255,.86), rgba(255,255,255,.93)),
-              url("img/campus-tower.jpg") center / cover no-repeat, #fff; flex-direction: column; align-items: center;
-  justify-content: center; text-align: center; padding: 3rem 2rem; }
+.auth-side { flex: 0 0 38%; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; padding: 3rem 2rem; color: #fff;
+  /* campus tower photo with an Air University blue tint */
+  background: linear-gradient(180deg, rgba(0, 64, 107, .45) 0%, rgba(11, 42, 71, .88) 100%),
+              url("img/campus-tower.jpg") center 30% / cover no-repeat, #0b2a47; }
 .auth-tile { width: 190px; height: 190px; background: #fff; border-radius: 28px; display: flex; align-items: center;
   justify-content: center; padding: 22px; box-shadow: 0 10px 30px rgba(11,42,71,.15); margin-bottom: 1.6rem; }
 .auth-tile img { width: 100%; }
-.auth-uni { font-size: 1.45rem; font-weight: 600; color: #111; line-height: 1.3; }
-.auth-portal { color: #5c6875; margin-top: .4rem; font-size: .95rem; }
+.auth-uni { font-size: 1.6rem; font-weight: 600; color: #fff; line-height: 1.3; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+.auth-portal { color: #dbe8f3; margin-top: .4rem; font-size: 1rem; }
 .auth-main { flex: 1; position: relative; background: #ececec; display: flex; align-items: center;
   padding: 3rem 4vw; overflow: hidden; }
 .auth-main::before { /* faint repeated emblem pattern */
