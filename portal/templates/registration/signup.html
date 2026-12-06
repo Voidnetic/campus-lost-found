@@ -1,12 +1,24 @@
-{% extends "base.html" %}
-{% block title %}Sign up{% endblock %}
-{% block content %}
-<div class="row justify-content-center"><div class="col-md-7 col-lg-6">
-  <div class="card shadow-sm p-4">
-    <h3 class="mb-3">Create your account</h3>
-    <form method="post" novalidate>{% csrf_token %}{% include "portal/_form.html" %}
-      <button class="btn btn-brand w-100">Sign up</button>
-    </form>
+{% extends "registration/auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block auth_content %}
+<h1>Create Account</h1>
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="row g-3">
+    <div class="col-sm-6">{% with field=form.first_name %}{% include "registration/_auth_field.html" %}{% endwith %}</div>
+    <div class="col-sm-6">{% with field=form.last_name %}{% include "registration/_auth_field.html" %}{% endwith %}</div>
+    <div class="col-sm-6">{% with field=form.university_id %}{% include "registration/_auth_field.html" %}{% endwith %}</div>
+    <div class="col-sm-6">{% with field=form.department %}{% include "registration/_auth_field.html" %}{% endwith %}</div>
+    <div class="col-12">{% with field=form.email %}{% include "registration/_auth_field.html" %}{% endwith %}</div>
+    <div class="col-sm-6">{% with field=form.username %}{% include "registration/_auth_field.html" %}{% endwith %}</div>
+    <div class="col-sm-6">{% with field=form.phone %}{% include "registration/_auth_field.html" %}{% endwith %}</div>
+    <div class="col-sm-6">{% with field=form.password1 %}{% include "registration/_auth_field.html" %}{% endwith %}</div>
+    <div class="col-sm-6">{% with field=form.password2 %}{% include "registration/_auth_field.html" %}{% endwith %}</div>
   </div>
-</div></div>
+  <p class="small text-muted mt-2 mb-0">Password: at least 8 characters, not only numbers, and not too common.</p>
+  <div class="text-center mt-4">
+    <button class="btn btn-gold">Sign up</button>
+    <p class="small mt-2 mb-0">Already a member? <a href="{% url 'login' %}" class="fw-semibold">Sign in</a></p>
+  </div>
+</form>
 {% endblock %}

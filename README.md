@@ -1,8 +1,29 @@
-# Campus Lost & Found Portal
+# Campus Lost & Found Portal, Air University H-11
 
 A Django web app that replaces "has anyone seen my calculator?" messages in random WhatsApp groups. Students and faculty report lost or found items, the portal **automatically alerts people when a likely match is posted**, and the Student Helpdesk verifies claims and records each handover with a printable PDF slip.
 
 ![Home page](docs/screenshots/1-home.png)
+
+## Design
+
+The site uses Air University branding: the logo blue (`#005C99`), a navy top bar and footer, gold buttons, and serif headings (Playfair Display) with Open Sans body text. The layout follows common university websites:
+- **Homepage**: top link bar, logo header with search, blue main menu, a full-width campus photo banner with a large "LOST & FOUND" watermark, tabs (Lost something / Found something / Claim & collect / Helpdesk staff), "Recently Found" and "Recently Lost" cards, three feature cards, a "right now" stats strip and a large footer.
+- **Login and sign-up**: split screen, with the logo in a rounded tile on the left and the form on the right over a faint emblem pattern.
+
+Fonts, Bootstrap, icons and Chart.js are bundled in `portal/static/vendor/`, so the site works without internet (handy for a demo on bad Wi-Fi).
+
+### Campus photos
+
+Put two photos in `portal/static/portal/img/` with exactly these names:
+
+| File | Photo | Used on |
+|---|---|---|
+| `campus.jpg` | Wide photo, e.g. the H-11 main gate with the tower | Homepage banner |
+| `campus-tower.jpg` | Tall photo of the tower building | Behind the logo on login/sign-up |
+
+Without them the site still works: the banner shows a blue gradient and the login side panel is plain white. After adding them, refresh with Ctrl+F5.
+
+![Sign up](docs/screenshots/10-signup.png)
 
 ## Features
 
@@ -192,8 +213,9 @@ campus-lost-found/
 │   ├── views.py, urls.py
 │   ├── tests.py
 │   ├── management/commands/seed_demo.py
-│   ├── templates/          Bootstrap 5 pages, 403/404/500
-│   └── static/             CSS, plus Bootstrap, Bootstrap Icons and Chart.js bundled so the demo works offline
+│   ├── templates/          Bootstrap 5 pages, split-screen login/sign-up, 403/404/500
+│   └── static/             theme CSS, logo files, campus photos (img/), and bundled
+│                           Bootstrap, Bootstrap Icons, Chart.js and fonts (vendor/)
 └── docs/screenshots/
 ```
 

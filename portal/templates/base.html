@@ -3,23 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Campus Lost &amp; Found{% endblock %}</title>
+  <title>{% block title %}Lost &amp; Found{% endblock %} | Air University H-11</title>
+  <link rel="icon" href="{% static 'portal/img/au-emblem.png' %}">
   <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
   <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" rel="stylesheet">
   <link href="{% static 'portal/style.css' %}" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
-<nav class="navbar navbar-expand-lg navbar-dark bg-brand">
+{% block page %}
+<!-- top utility bar -->
+<div class="topbar py-2 d-none d-md-block">
+  <div class="container d-flex align-items-center">
+    <a href="{% url 'item_list' %}?kind=found&status=open">Found items</a>
+    <a href="{% url 'item_create' %}?kind=lost">Report lost</a>
+    <a href="{% url 'item_create' %}?kind=found">Report found</a>
+    <a href="{% url 'item_list' %}?kind=lost&status=open">Lost items</a>
+    <span class="ms-auto muted"><i class="bi bi-geo-alt"></i> H-11 Campus, Islamabad</span>
+  </div>
+</div>
+
+<!-- masthead: logo + search -->
+<header class="masthead py-3">
+  <div class="container d-flex align-items-center flex-wrap gap-3">
+    <a class="brand" href="{% url 'home' %}">
+      <img src="{% static 'portal/img/au-emblem.png' %}" alt="Air University emblem">
+      <div>
+        <div class="brand-name">Air University</div>
+        <div class="brand-rule"></div>
+        <div class="brand-sub">Lost &amp; Found Portal &middot; H-11 Campus</div>
+      </div>
+    </a>
+    <form class="masthead-search d-none d-lg-flex ms-auto" action="{% url 'item_list' %}" method="get" role="search">
+      <input class="form-control form-control-sm" name="q" placeholder="Search lost &amp; found items" aria-label="Search items">
+      <button class="btn btn-brand btn-sm" aria-label="Search"><i class="bi bi-search"></i></button>
+    </form>
+  </div>
+</header>
+
+<!-- main navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark mainnav p-0">
   <div class="container">
-    <a class="navbar-brand fw-semibold" href="{% url 'home' %}"><i class="bi bi-search-heart"></i> Campus Lost &amp; Found</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu">
+    <button class="navbar-toggler my-2" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link nav-home" href="{% url 'home' %}" aria-label="Home"><i class="bi bi-house-door-fill"></i></a></li>
         <li class="nav-item"><a class="nav-link" href="{% url 'item_list' %}">Browse items</a></li>
         {% if user.is_authenticated %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'item_create' %}">Report item</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'item_create' %}">Report an item</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'my_claims' %}">My claims</a></li>
           {% if user.is_helpdesk %}
           <li class="nav-item dropdown">
@@ -37,14 +69,15 @@
             </ul>
           </li>
           {% endif %}
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}#how-it-works">How it works</a></li>
         {% endif %}
       </ul>
       <ul class="navbar-nav">
         {% if user.is_authenticated %}
           <li class="nav-item">
-            <a class="nav-link position-relative" href="{% url 'notifications' %}" aria-label="Notifications">
-              <i class="bi bi-bell"></i>
-              {% if unread_count %}<span class="badge rounded-pill bg-warning text-dark">{{ unread_count }}</span>{% endif %}
+            <a class="nav-link" href="{% url 'notifications' %}" aria-label="Notifications">
+              <i class="bi bi-bell"></i>{% if unread_count %} <span class="badge rounded-pill bg-warning text-dark">{{ unread_count }}</span>{% endif %}
             </a>
           </li>
           <li class="nav-item dropdown">
@@ -60,28 +93,67 @@
           </li>
         {% else %}
           <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Log in</a></li>
-          <li class="nav-item"><a class="btn btn-warning btn-sm ms-lg-2 mt-1" href="{% url 'signup' %}">Sign up</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'signup' %}">Sign up</a></li>
         {% endif %}
       </ul>
     </div>
   </div>
 </nav>
 
-<main class="container py-4 flex-grow-1">
+{% block hero %}{% endblock %}
+
+<main class="{% block main_class %}container py-4{% endblock %} flex-grow-1">
+  {% if messages %}<div class="{% block messages_class %}{% endblock %}">
   {% for message in messages %}
     <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show">
       {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
   {% endfor %}
+  </div>{% endif %}
   {% block content %}{% endblock %}
 </main>
 
-<footer class="border-top py-3 bg-white small text-muted">
-  <div class="container d-flex justify-content-between flex-wrap gap-2">
-    <span>Campus Lost &amp; Found Portal</span>
-    <span>Found something? Hand it in at the Student Helpdesk and post it here.</span>
+<!-- footer -->
+<footer class="site-footer pt-5 pb-3">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="seal mb-3"><img src="{% static 'portal/img/au-emblem-white.png' %}" alt="Air University emblem"></div>
+        <div class="text-white fw-semibold">Air University</div>
+        <div>H-11 Campus, Islamabad</div>
+        <div class="mt-2">Lost &amp; Found desk: Student Helpdesk</div>
+      </div>
+      <div class="col-sm-4 col-lg-3 big-links">
+        <a href="{% url 'item_list' %}?kind=found&status=open">Found items</a>
+        <a href="{% url 'item_list' %}?kind=lost&status=open">Lost items</a>
+        <a href="{% url 'item_create' %}?kind=lost">Report lost</a>
+        <a href="{% url 'item_create' %}?kind=found">Report found</a>
+        <a href="{% url 'my_claims' %}">My claims</a>
+      </div>
+      <div class="col-sm-4 col-lg-3 links">
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'item_list' %}">Browse all items</a>
+        <a href="{% url 'home' %}#how-it-works">How it works</a>
+        <a href="{% url 'notifications' %}">Notifications</a>
+      </div>
+      <div class="col-sm-4 col-lg-3 links">
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}">Dashboard</a>
+          <a href="{% url 'profile' %}">Profile</a>
+          {% if user.is_helpdesk %}<a href="{% url 'claim_queue' %}">Helpdesk claim queue</a>{% endif %}
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a>
+          <a href="{% url 'signup' %}">Create an account</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between gap-2 mt-5 pt-3 border-top border-secondary fine">
+      <span>&copy; {% now "Y" %} Lost &amp; Found Portal, Air University H-11 Campus</span>
+      <span>Student semester project. Not an official Air University service.</span>
+    </div>
   </div>
 </footer>
+{% endblock %}
 <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 {% block scripts %}{% endblock %}
 </body>

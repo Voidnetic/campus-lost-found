@@ -5,7 +5,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -26,10 +26,18 @@ from .services import WorkflowError, can_claim, record_handover, review_claim, s
 
 def home(request):
     stats = reports.summary()
-    recent_found = (Item.objects.filter(kind=Item.Kind.FOUND, status=Item.Status.OPEN)
-                    .select_related("category", "location").prefetch_related("images")[:6])
+    open_items = Item.objects.filter(status=Item.Status.OPEN).select_related("category", "location")
+    recent_found = open_items.filter(kind=Item.Kind.FOUND).prefetch_related("images")[:6]
+    recent_lost = open_items.filter(kind=Item.Kind.LOST)[:4]
+    categories = Category.objects.annotate(
+        open_count=Count("items", filter=Q(items__status=Item.Status.OPEN))
+    ).order_by("-open_count")[:7]
+    avg = reports.average_return_time()
     return render(request, "portal/home.html", {
-        "stats": stats, "recent_found": recent_found, "search_form": ItemSearchForm(),
+        "stats": stats, "recent_found": recent_found, "recent_lost": recent_lost,
+        "categories": categories, "search_form": ItemSearchForm(),
+        "avg_return_days": round(avg.total_seconds() / 86400, 1) if avg else None,
+        "zone_count": CampusLocation.objects.values("zone").distinct().count(),
     })
 
 

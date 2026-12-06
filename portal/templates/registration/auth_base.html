@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load static %}
+{% block page %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <a href="{% url 'home' %}" class="auth-tile" aria-label="Back to home"><img src="{% static 'portal/img/au-logo.png' %}" alt="Air University logo"></a>
+    <div class="auth-uni">Air University<br>H-11 Campus</div>
+    <div class="auth-portal">Lost &amp; Found Portal</div>
+  </aside>
+  <main class="auth-main">
+    <a class="auth-back" href="{% url 'home' %}"><i class="bi bi-arrow-left"></i> Back to portal</a>
+    <div class="auth-card">
+      {% for message in messages %}<div class="alert alert-info">{{ message }}</div>{% endfor %}
+      {% block auth_content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

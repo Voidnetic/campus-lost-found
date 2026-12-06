@@ -1,45 +1,193 @@
 {% extends "base.html" %}
-{% block content %}
-<section class="hero p-4 p-md-5 mb-4">
-  <div class="row align-items-center g-4">
-    <div class="col-lg-7">
-      <h1 class="fw-bold">Lost something on campus?</h1>
-      <p class="lead mb-4">One place for lost ID cards, USBs, calculators and everything else, instead of scrolling through WhatsApp groups. Post a report and we'll alert you automatically when a matching item turns up.</p>
-      <form action="{% url 'item_list' %}" method="get" class="row g-2">
-        <div class="col-md-5">{{ search_form.q }}</div>
-        <div class="col-md-4">{{ search_form.kind }}</div>
-        <div class="col-md-3 d-grid"><button class="btn btn-warning"><i class="bi bi-search"></i> Search</button></div>
-      </form>
-    </div>
-    <div class="col-lg-5 d-grid gap-2">
-      <a href="{% url 'item_create' %}?kind=lost" class="btn btn-light btn-lg"><i class="bi bi-exclamation-circle text-danger"></i> I lost something</a>
-      <a href="{% url 'item_create' %}?kind=found" class="btn btn-outline-light btn-lg"><i class="bi bi-hand-thumbs-up"></i> I found something</a>
+{% load static %}
+{% block title %}Home{% endblock %}
+{% block main_class %}{% endblock %}
+{% block messages_class %}container pt-3{% endblock %}
+
+{% block hero %}
+<section class="hero-au">
+  <div class="hero-watermark" aria-hidden="true">LOST &amp; FOUND</div>
+  <img class="hero-emblem" src="{% static 'portal/img/au-emblem-white.png' %}" alt="" aria-hidden="true">
+  <div class="container hero-content">
+    <div class="row align-items-end g-4">
+      <div class="col-lg-9">
+        <div class="hero-eyebrow mb-2"><i class="bi bi-mortarboard-fill"></i> Welcome to Air University, H-11 Campus</div>
+        <h1 class="hero-title mb-4">Lost something on campus? Let's find it.</h1>
+        <form action="{% url 'item_list' %}" method="get" class="hero-search d-flex flex-column flex-sm-row gap-2 mb-3">
+          <input class="form-control" name="q" placeholder="Search: ID card, USB, calculator, bottle..." aria-label="Search items">
+          <select class="form-select" name="kind" style="max-width: 11rem" aria-label="Lost or found">
+            <option value="">Lost &amp; found</option><option value="found">Found items</option><option value="lost">Lost items</option>
+          </select>
+          <button class="btn btn-gold px-4"><i class="bi bi-search"></i> Search</button>
+        </form>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'item_create' %}?kind=lost" class="btn btn-gold">I lost something <i class="bi bi-arrow-right-short"></i></a>
+          <a href="{% url 'item_create' %}?kind=found" class="btn btn-outline-light">I found something</a>
+        </div>
+      </div>
+      <div class="col-lg-3 text-lg-end d-none d-lg-block">
+        <a class="hero-side d-inline-block" href="#how-it-works">
+          <span class="ring"><i class="bi bi-play-fill"></i></span>
+          <div class="mt-2 fw-semibold">How it works</div>
+        </a>
+      </div>
     </div>
   </div>
 </section>
 
-<div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="text-muted small">Items reported</div><div class="value">{{ stats.total }}</div></div></div>
-  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="text-muted small">Found items waiting</div><div class="value">{{ stats.found }}</div></div></div>
-  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="text-muted small">Still open</div><div class="value">{{ stats.open }}</div></div></div>
-  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="text-muted small">Returned to owners</div><div class="value">{{ stats.returned }}</div></div></div>
+<!-- audience tabs -->
+<div class="audience-tabs" id="how-it-works">
+  <div class="container">
+    <ul class="nav" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-lost" type="button" role="tab">Lost something</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-found" type="button" role="tab">Found something</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-claim" type="button" role="tab">Claim &amp; collect</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-desk" type="button" role="tab">Helpdesk staff</button></li>
+    </ul>
+  </div>
 </div>
+<section class="bg-white py-5">
+  <div class="container tab-content">
+    <div class="tab-pane fade show active" id="tab-lost" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-lg-3">
+          <h2 class="tab-panel-title mb-3">Lost<br>Something?</h2>
+          <div class="link-list">
+            {% for c in categories %}
+              <a href="{% url 'item_list' %}?category={{ c.pk }}&status=open">{{ c.name }} <span class="count">{{ c.open_count }} <i class="bi bi-chevron-right"></i></span></a>
+            {% endfor %}
+            <a href="{% url 'item_list' %}">All categories <i class="bi bi-chevron-right"></i></a>
+          </div>
+        </div>
+        <div class="col-lg-9">
+          <div class="row g-3">
+            {% for item in recent_found|slice:":3" %}
+              <div class="col-md-4">{% include "portal/_item_card.html" %}</div>
+            {% empty %}
+              <p class="text-muted">No found items yet.</p>
+            {% endfor %}
+          </div>
+          <div class="row g-2 mt-2">
+            <div class="col-md-4 d-grid"><a class="btn btn-navy" href="{% url 'item_list' %}?kind=found&status=open">Browse found items <i class="bi bi-chevron-right"></i></a></div>
+            <div class="col-md-4 d-grid"><a class="btn btn-navy" href="{% url 'item_create' %}?kind=lost">Report a lost item <i class="bi bi-chevron-right"></i></a></div>
+            <div class="col-md-4 d-grid"><a class="btn btn-navy" href="#features">How matching works <i class="bi bi-chevron-right"></i></a></div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h4 class="mb-0">Recently found</h4>
-  <a href="{% url 'item_list' %}?kind=found&status=open">See all &raquo;</a>
-</div>
-<div class="row g-3">
-  {% for item in recent_found %}
-    <div class="col-sm-6 col-lg-4">{% include "portal/_item_card.html" %}</div>
-  {% empty %}
-    <p class="text-muted">No found items yet.</p>
-  {% endfor %}
-</div>
+    <div class="tab-pane fade" id="tab-found" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-lg-3"><h2 class="tab-panel-title">Found<br>Something?</h2><p class="text-muted mt-3">Thank you for helping a fellow student. It takes one minute.</p></div>
+        <div class="col-lg-9"><div class="steps p-4">
+          <div class="d-flex gap-3 mb-3"><span class="step-num">1</span><div><strong>Hand it in at the Student Helpdesk</strong><div class="small text-muted">Keep valuables (phones, wallets, ID cards) safe with the helpdesk, not in your bag.</div></div></div>
+          <div class="d-flex gap-3 mb-3"><span class="step-num">2</span><div><strong>Post it here</strong><div class="small text-muted">Add the place, date, category, a clear photo and a few keywords like "casio, fx-991".</div></div></div>
+          <div class="d-flex gap-3 mb-4"><span class="step-num">3</span><div><strong>The owner gets an alert</strong><div class="small text-muted">If someone already reported it lost, both of you are notified automatically.</div></div></div>
+          <a href="{% url 'item_create' %}?kind=found" class="btn btn-brand">Report a found item</a>
+        </div></div>
+      </div>
+    </div>
 
-<div class="row g-3 mt-4">
-  <div class="col-md-4"><div class="card p-3 h-100"><h6><i class="bi bi-1-circle"></i> Report</h6><p class="small mb-0">Post what you lost or found, with the place, date, a photo and a few keywords.</p></div></div>
-  <div class="col-md-4"><div class="card p-3 h-100"><h6><i class="bi bi-2-circle"></i> Get matched</h6><p class="small mb-0">The portal compares keywords, category and campus zone and sends you an alert when a likely match appears.</p></div></div>
-  <div class="col-md-4"><div class="card p-3 h-100"><h6><i class="bi bi-3-circle"></i> Claim &amp; collect</h6><p class="small mb-0">Prove it's yours, the helpdesk verifies it, and you collect it with your ID card and a printed handover slip.</p></div></div>
-</div>
+    <div class="tab-pane fade" id="tab-claim" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-lg-3"><h2 class="tab-panel-title">Claim &amp;<br>Collect</h2><p class="text-muted mt-3">Only the real owner can collect an item.</p></div>
+        <div class="col-lg-9"><div class="steps p-4">
+          <div class="d-flex gap-3 mb-3"><span class="step-num">1</span><div><strong>Open the found item and press "This is mine"</strong><div class="small text-muted">Describe something only the owner would know: marks, stickers, contents, serial number.</div></div></div>
+          <div class="d-flex gap-3 mb-3"><span class="step-num">2</span><div><strong>The helpdesk verifies your claim</strong><div class="small text-muted">You get a notification when it is approved or rejected.</div></div></div>
+          <div class="d-flex gap-3 mb-4"><span class="step-num">3</span><div><strong>Collect it with your university ID card</strong><div class="small text-muted">The handover is logged and you can download a PDF handover slip.</div></div></div>
+          <a href="{% url 'item_list' %}?kind=found&status=open" class="btn btn-brand">Browse found items</a>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-desk" role="tabpanel">
+      <div class="row g-4">
+        <div class="col-lg-3"><h2 class="tab-panel-title">Helpdesk<br>Staff</h2></div>
+        <div class="col-lg-9"><div class="steps p-4">
+          <p>Staff accounts get a claim queue, one-click approve or reject, handover recording with ID check, printable handover slips, and reports with charts and CSV export.</p>
+          {% if user.is_authenticated and user.is_helpdesk %}
+            <a href="{% url 'claim_queue' %}" class="btn btn-brand">Open claim queue</a>
+            <a href="{% url 'reports' %}" class="btn btn-outline-secondary">Reports</a>
+          {% else %}
+            <p class="small text-muted mb-0">Staff access is given by the portal admin. Log in with your staff account to continue.</p>
+          {% endif %}
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- recently found / recently lost (news & events style) -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="feed-card p-3 h-100">
+          <div class="feed-head mb-3"><i class="bi bi-box-seam fs-5 text-secondary"></i><h2>Recently Found</h2>
+            <a class="see-all" href="{% url 'item_list' %}?kind=found&status=open">See all found <i class="bi bi-chevron-right"></i></a></div>
+          <div class="row g-3">
+            {% for item in recent_found|slice:"3:7" %}
+              <div class="col-sm-6 feed-item">
+                <a href="{{ item.get_absolute_url }}">{{ item.title }} <i class="bi bi-chevron-right small"></i></a>
+                <div class="text-muted small">{{ item.location.name }}</div>
+                <div class="text-muted small">{{ item.date_occurred|date:"F d, Y" }}</div>
+              </div>
+            {% empty %}<p class="text-muted small">Nothing yet.</p>{% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="feed-card p-3 h-100">
+          <div class="feed-head mb-3"><i class="bi bi-calendar3 fs-5 text-secondary"></i><h2>Recently Lost</h2>
+            <a class="see-all" href="{% url 'item_list' %}?kind=lost&status=open">See all lost <i class="bi bi-chevron-right"></i></a></div>
+          <div class="row g-3">
+            {% for item in recent_lost %}
+              <div class="col-sm-6 feed-item d-flex gap-2">
+                <div class="date-badge"><div class="day">{{ item.date_occurred|date:"d" }}</div><div class="mon">{{ item.date_occurred|date:"M" }}</div></div>
+                <div><a href="{{ item.get_absolute_url }}">{{ item.title }} <i class="bi bi-chevron-right small"></i></a>
+                  <div class="text-muted small">{{ item.location.name }}</div></div>
+              </div>
+            {% empty %}<p class="text-muted small">Nothing reported lost right now.</p>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- feature cards -->
+    <div class="row g-4 mt-1" id="features">
+      <div class="col-md-4"><div class="promo">
+        <div class="promo-head">Smart Match Alerts</div>
+        <div class="promo-art"><i class="bi bi-magic"></i></div>
+        <div class="p-3 small">Every new report is compared with open reports by keywords, category and campus zone. When there's a likely match, both people get an alert.
+          <div class="mt-2"><a class="more" href="{% url 'item_create' %}?kind=lost">Report a lost item <i class="bi bi-chevron-right"></i></a></div></div>
+      </div></div>
+      <div class="col-md-4"><div class="promo">
+        <div class="promo-head">Verified Claims</div>
+        <div class="promo-art gold"><i class="bi bi-shield-check"></i></div>
+        <div class="p-3 small">The helpdesk checks your proof of ownership and your university ID card before anything is handed over, so items go back to the right person.
+          <div class="mt-2"><a class="more" href="{% url 'item_list' %}?kind=found&status=open">Browse found items <i class="bi bi-chevron-right"></i></a></div></div>
+      </div></div>
+      <div class="col-md-4"><div class="promo">
+        <div class="promo-head">Handover Slip</div>
+        <div class="promo-art navy"><i class="bi bi-file-earmark-pdf"></i></div>
+        <div class="p-3 small">Every return is logged with who received it and which staff member handed it over, and you get a printable PDF slip as proof.
+          <div class="mt-2"><a class="more" href="{% url 'my_claims' %}">My claims <i class="bi bi-chevron-right"></i></a></div></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- right now stats strip -->
+<section class="rightnow py-4">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-md-3"><div class="rightnow-tag">Lost &amp; Found<br>right now</div></div>
+      <div class="col-6 col-md-3"><div class="num">{{ stats.found }}</div><div class="lbl">Found items handed in <i class="bi bi-chevron-right"></i></div></div>
+      <div class="col-6 col-md-3"><div class="num">{{ stats.returned }}</div><div class="lbl">Items returned to their owners <i class="bi bi-chevron-right"></i></div></div>
+      <div class="col-6 col-md-3"><div class="num">{{ avg_return_days|default:"-" }} days</div><div class="lbl">Average time to get an item back <i class="bi bi-chevron-right"></i></div></div>
+    </div>
+  </div>
+</section>
 {% endblock %}

@@ -36,6 +36,26 @@ class SignUpForm(BootstrapMixin, UserCreationForm):
         model = User
         fields = ["username", "first_name", "last_name", "email",
                   "university_id", "department", "phone"]
+        labels = {"university_id": "Registration No.", "department": "Programme / Department",
+                  "password1": "Password"}
+
+    PLACEHOLDERS = {
+        "first_name": "Ali", "last_name": "Khan", "university_id": "e.g. 231234",
+        "department": "e.g. BS Computer Science", "email": "you@example.com",
+        "username": "Choose a username", "phone": "03xx-xxxxxxx (optional)",
+        "password1": "**************", "password2": "**************",
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.pop("autofocus", None)  # keep the logo in view on phones
+        self.fields["university_id"].required = True  # the helpdesk checks it at handover
+        self.fields["first_name"].label = "First Name"
+        self.fields["last_name"].label = "Last Name"
+        self.fields["password1"].label = "Password"
+        self.fields["password2"].label = "Confirm Password"
+        for name, text in self.PLACEHOLDERS.items():
+            self.fields[name].widget.attrs["placeholder"] = text
 
     def clean_email(self):
         email = self.cleaned_data["email"].lower()
