@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card p-4 shadow-sm">
+  <h3>Claim "{{ item.title }}"</h3>
+  <p class="text-muted small">Found at {{ item.location }} on {{ item.date_occurred|date:"d M Y" }}. The helpdesk will compare your answer with the item before approving. False claims may lead to disciplinary action.</p>
+  <form method="post" novalidate>{% csrf_token %}{% include "portal/_form.html" %}
+    <button class="btn btn-brand">Submit claim</button>
+    <a href="{{ item.get_absolute_url }}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div></div></div>
+{% endblock %}

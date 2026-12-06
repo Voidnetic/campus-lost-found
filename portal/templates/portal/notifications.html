@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Notifications</h3>
+  <form method="post" action="{% url 'notifications_read_all' %}">{% csrf_token %}<button class="btn btn-outline-secondary btn-sm">Mark all as read</button></form>
+</div>
+<div class="list-group shadow-sm">
+  {% for n in page %}
+    <a href="{% url 'notification_open' n.pk %}" class="list-group-item list-group-item-action notification {% if not n.is_read %}unread{% endif %}">
+      <div class="d-flex justify-content-between">
+        <span><i class="bi {% if n.kind == 'match' %}bi-magic text-warning{% elif n.kind == 'claim' %}bi-clipboard-check text-primary{% else %}bi-info-circle{% endif %}"></i> {{ n.message }}</span>
+        <small class="text-muted text-nowrap ms-2">{{ n.created_at|timesince }} ago</small>
+      </div>
+    </a>
+  {% empty %}
+    <div class="list-group-item text-muted text-center py-4">No notifications yet.</div>
+  {% endfor %}
+</div>
+{% include "portal/_pagination.html" %}
+{% endblock %}

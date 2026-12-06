@@ -1,0 +1,16 @@
+<div class="card h-100 item-card shadow-sm">
+  {% with img=item.images.all.0 %}
+    {% if img %}<img src="{{ img.image.url }}" class="card-img-top" alt="{{ item.title }}">
+    {% else %}<div class="card-img-top placeholder-img"><i class="bi bi-{% if item.kind == 'lost' %}question-circle{% else %}box-seam{% endif %}"></i></div>{% endif %}
+  {% endwith %}
+  <div class="card-body">
+    <div class="d-flex justify-content-between mb-1">
+      <span class="badge {% if item.kind == 'lost' %}bg-danger{% else %}bg-success{% endif %}">{{ item.get_kind_display }}</span>
+      {% include "portal/_status.html" %}
+    </div>
+    <h6 class="card-title mb-1"><a href="{{ item.get_absolute_url }}" class="stretched-link text-decoration-none">{{ item.title }}</a></h6>
+    <div class="small text-muted"><i class="bi bi-tag"></i> {{ item.category.name }}</div>
+    <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ item.location.name }}, {{ item.location.zone }}</div>
+    <div class="small text-muted"><i class="bi bi-calendar"></i> {{ item.date_occurred|date:"d M Y" }}</div>
+  </div>
+</div>

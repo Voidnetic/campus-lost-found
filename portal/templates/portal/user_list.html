@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h3>Users &amp; roles</h3>
+<form class="d-flex gap-2 mb-3" method="get"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name, username or ID"><button class="btn btn-brand">Search</button></form>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Username</th><th>Name</th><th>ID</th><th>Department</th><th>Role</th><th>Active</th><th></th></tr></thead>
+  <tbody>
+  {% for u in page %}
+    <tr><td>{{ u.username }}</td><td>{{ u.get_full_name }}</td><td>{{ u.university_id }}</td><td class="small">{{ u.department }}</td>
+      <td>{{ u.get_role_display }}</td><td>{% if u.is_active %}<i class="bi bi-check-lg text-success"></i>{% else %}<i class="bi bi-x-lg text-danger"></i>{% endif %}</td>
+      <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'user_edit' u.pk %}">Edit</a></td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% with querystring="q="|add:q %}{% include "portal/_pagination.html" %}{% endwith %}
+{% endblock %}

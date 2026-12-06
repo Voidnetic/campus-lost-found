@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6"><div class="card p-4 shadow-sm">
+  <h3>{% if obj %}Edit{% else %}Add{% endif %}: {{ label }}</h3>
+  <form method="post" novalidate>{% csrf_token %}{% include "portal/_form.html" %}
+    <button class="btn btn-brand">Save</button> <a href="{% url 'manage_list' kind %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div></div></div>
+{% endblock %}

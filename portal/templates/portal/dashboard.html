@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div><h3 class="mb-0">Welcome, {{ user.first_name|default:user.username }}</h3><span class="text-muted small">{{ user.get_role_display }}</span></div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'item_create' %}?kind=lost" class="btn btn-outline-danger"><i class="bi bi-exclamation-circle"></i> Report lost</a>
+    <a href="{% url 'item_create' %}?kind=found" class="btn btn-outline-success"><i class="bi bi-box-seam"></i> Report found</a>
+  </div>
+</div>
+
+{% if user.is_helpdesk %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">Pending claims</div><div class="value">{{ stats.pending_claims }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">Open items</div><div class="value">{{ stats.open }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">Returned</div><div class="value">{{ stats.returned }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="small text-muted">Total reports</div><div class="value">{{ stats.total }}</div></div></div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-body">
+    <div class="d-flex justify-content-between"><h5>Claims to review</h5><a href="{% url 'claim_queue' %}" class="small">Queue &raquo;</a></div>
+    {% for c in pending_claims %}
+      <a href="{% url 'claim_review' c.pk %}" class="d-flex justify-content-between border-top py-2 text-decoration-none"><span>{{ c.item.title }}</span><span class="small text-muted">{{ c.claimant }} &middot; {{ c.created_at|timesince }} ago</span></a>
+    {% empty %}<p class="text-muted small mb-0">Nothing waiting. Nice!</p>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-6"><div class="card shadow-sm h-100"><div class="card-body">
+    <h5>Approved, waiting for collection</h5>
+    {% for c in awaiting_handover %}
+      <a href="{% url 'claim_review' c.pk %}" class="d-flex justify-content-between border-top py-2 text-decoration-none"><span>{{ c.item.title }}</span><span class="small text-muted">{{ c.claimant }}</span></a>
+    {% empty %}<p class="text-muted small mb-0">No items waiting for collection.</p>{% endfor %}
+  </div></div></div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card shadow-sm"><div class="card-body">
+    <h5>My reports</h5>
+    <div class="table-responsive"><table class="table table-sm mb-0">
+      <thead><tr><th>Item</th><th>Type</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for item in my_items %}
+        <tr><td><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></td><td>{{ item.get_kind_display }}</td><td>{% include "portal/_status.html" %}</td><td class="small">{{ item.date_occurred|date:"d M" }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">You haven't reported anything yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    <h5 class="mt-4">My claims</h5>
+    {% for c in my_claims %}
+      <div class="d-flex justify-content-between border-top py-2 small"><a href="{{ c.item.get_absolute_url }}">{{ c.item.title }}</a><span>{{ c.get_status_display }}</span></div>
+    {% empty %}<p class="text-muted small">No claims yet.</p>{% endfor %}
+  </div></div></div>
+  <div class="col-lg-5"><div class="card shadow-sm"><div class="card-body">
+    <div class="d-flex justify-content-between"><h5>Latest notifications</h5><a href="{% url 'notifications' %}" class="small">All &raquo;</a></div>
+    {% for n in notifications %}
+      <a href="{% url 'notification_open' n.pk %}" class="d-block border-top py-2 small text-decoration-none {% if not n.is_read %}fw-semibold{% else %}text-muted{% endif %}">{% if n.kind == 'match' %}<i class="bi bi-magic text-warning"></i> {% endif %}{{ n.message }}</a>
+    {% empty %}<p class="text-muted small mb-0">No notifications yet.</p>{% endfor %}
+  </div></div></div>
+</div>
+{% endblock %}

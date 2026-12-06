@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My claims{% endblock %}
+{% block content %}
+<h3>My claims</h3>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Item</th><th>Location</th><th>Claimed</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for c in claims %}
+    <tr>
+      <td><a href="{{ c.item.get_absolute_url }}">{{ c.item.title }}</a></td>
+      <td class="small">{{ c.item.location }}</td>
+      <td class="small">{{ c.created_at|date:"d M Y" }}</td>
+      <td><span class="badge {% if c.status == 'approved' %}bg-success{% elif c.status == 'rejected' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">{{ c.get_status_display }}</span>
+        {% if c.review_note %}<div class="small text-muted">{{ c.review_note }}</div>{% endif %}</td>
+      <td>{% if c.handover %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'handover_pdf' c.handover.pk %}"><i class="bi bi-file-earmark-pdf"></i> Slip</a>{% endif %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="text-center text-muted py-4">You haven't claimed anything yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

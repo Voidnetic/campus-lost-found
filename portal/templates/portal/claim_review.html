@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Claim CL-{{ claim.pk|stringformat:"05d" }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{% url 'claim_queue' %}">&laquo; Claim queue</a></nav>
+<h3>Claim CL-{{ claim.pk|stringformat:"05d" }} <span class="badge fs-6 align-middle {% if claim.status == 'approved' %}bg-success{% elif claim.status == 'pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ claim.get_status_display }}</span></h3>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card shadow-sm"><div class="card-body">
+    <h5>Item: <a href="{{ claim.item.get_absolute_url }}">{{ claim.item.title }}</a></h5>
+    <p class="small" style="white-space: pre-line">{{ claim.item.description }}</p>
+    <p class="small text-muted mb-0">{{ claim.item.category }} &middot; {{ claim.item.location }} &middot; found {{ claim.item.date_occurred|date:"d M Y" }} by {{ claim.item.reported_by }}</p>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card shadow-sm"><div class="card-body">
+    <h5>Claimant: {{ claim.claimant }}</h5>
+    <p class="small text-muted">ID {{ claim.claimant.university_id|default:"not given" }} &middot; {{ claim.claimant.department|default:"" }} &middot; {{ claim.claimant.email }} {{ claim.claimant.phone }}</p>
+    <h6>Proof of ownership</h6>
+    <blockquote class="border-start ps-3 small" style="white-space: pre-line">{{ claim.proof }}</blockquote>
+    {% if claim.reviewed_by %}<p class="small text-muted mb-0">Reviewed by {{ claim.reviewed_by }} on {{ claim.reviewed_at|date:"d M Y H:i" }}. {{ claim.review_note }}</p>{% endif %}
+  </div></div></div>
+</div>
+
+{% if claim.status == 'pending' %}
+<div class="card shadow-sm mt-4"><div class="card-body">
+  <h5>Review</h5>
+  <form method="post" class="row g-2 align-items-end">{% csrf_token %}
+    <div class="col-md-3">{{ review_form.decision.label_tag }}{{ review_form.decision }}</div>
+    <div class="col-md-7">{{ review_form.note.label_tag }}{{ review_form.note }}</div>
+    <div class="col-md-2 d-grid"><button class="btn btn-brand">Submit</button></div>
+  </form>
+  <p class="small text-muted mt-2 mb-0">Approving rejects every other pending claim for this item.</p>
+</div></div>
+{% elif claim.status == 'approved' and not handover %}
+<div class="card shadow-sm mt-4 border-success"><div class="card-body">
+  <h5>Record handover</h5>
+  <p class="small">Check the claimant's university ID card before handing the item over.</p>
+  <form method="post" action="{% url 'handover_create' claim.pk %}" novalidate>{% csrf_token %}
+    {% with form=handover_form %}{% include "portal/_form.html" %}{% endwith %}
+    <button class="btn btn-success"><i class="bi bi-box-arrow-right"></i> Confirm handover</button>
+  </form>
+</div></div>
+{% endif %}
+
+{% if handover %}
+<div class="alert alert-success mt-4 d-flex justify-content-between align-items-center">
+  <span>Handed over to <strong>{{ handover.received_by_name }}</strong> by {{ handover.handed_over_by }} on {{ handover.handed_over_at|date:"d M Y H:i" }}.</span>
+  <a class="btn btn-sm btn-outline-success" href="{% url 'handover_pdf' handover.pk %}" target="_blank"><i class="bi bi-file-earmark-pdf"></i> Handover slip</a>
+</div>
+{% endif %}
+{% endblock %}

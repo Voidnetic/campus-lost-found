@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Handover log{% endblock %}
+{% block content %}
+<h3>Handover log</h3>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Slip</th><th>Item</th><th>Received by</th><th>ID checked</th><th>Staff</th><th>Date</th><th></th></tr></thead>
+  <tbody>
+  {% for h in page %}
+    <tr><td>HO-{{ h.pk|stringformat:"05d" }}</td><td><a href="{{ h.claim.item.get_absolute_url }}">{{ h.claim.item.title }}</a></td>
+      <td>{{ h.received_by_name }}</td><td>{{ h.id_checked }}</td><td>{{ h.handed_over_by }}</td>
+      <td class="small">{{ h.handed_over_at|date:"d M Y H:i" }}</td>
+      <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'handover_pdf' h.pk %}" target="_blank"><i class="bi bi-file-earmark-pdf"></i></a></td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No handovers yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% include "portal/_pagination.html" %}
+{% endblock %}

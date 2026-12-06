@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<nav class="small mb-2"><a href="{% url 'item_list' %}">&laquo; All items</a></nav>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      {% if images %}
+        <div id="photos" class="carousel slide" data-bs-ride="false">
+          <div class="carousel-inner">
+            {% for img in images %}<div class="carousel-item {% if forloop.first %}active{% endif %}"><img src="{{ img.image.url }}" class="d-block w-100 detail-img" alt="{{ item.title }}"></div>{% endfor %}
+          </div>
+          {% if images|length > 1 %}
+          <button class="carousel-control-prev" type="button" data-bs-target="#photos" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+          <button class="carousel-control-next" type="button" data-bs-target="#photos" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+          {% endif %}
+        </div>
+      {% endif %}
+      <div class="card-body">
+        <div class="d-flex gap-2 mb-2">
+          <span class="badge {% if item.kind == 'lost' %}bg-danger{% else %}bg-success{% endif %}">{{ item.get_kind_display }}</span>
+          {% include "portal/_status.html" %}
+        </div>
+        <h2>{{ item.title }}</h2>
+        <p class="mb-3" style="white-space: pre-line">{{ item.description }}</p>
+        <dl class="row small mb-0">
+          <dt class="col-sm-4">Category</dt><dd class="col-sm-8">{{ item.category.name }}</dd>
+          <dt class="col-sm-4">Location</dt><dd class="col-sm-8">{{ item.location.name }} <span class="text-muted">({{ item.location.zone }})</span></dd>
+          <dt class="col-sm-4">Date {{ item.get_kind_display|lower }}</dt><dd class="col-sm-8">{{ item.date_occurred|date:"l, d M Y" }}</dd>
+          {% if item.keywords %}<dt class="col-sm-4">Keywords</dt><dd class="col-sm-8">{{ item.keywords }}</dd>{% endif %}
+          <dt class="col-sm-4">Reported by</dt><dd class="col-sm-8">{% if user.is_authenticated %}{{ item.reported_by }}{% else %}<span class="text-muted">log in to see</span>{% endif %}</dd>
+          <dt class="col-sm-4">Posted</dt><dd class="col-sm-8">{{ item.created_at|timesince }} ago</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <h5>What to do</h5>
+      {% if not user.is_authenticated %}
+        <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to claim this item or contact the helpdesk.</p>
+      {% elif can_claim %}
+        <p>Is this yours? Submit a claim with details only the owner would know.</p>
+        <a href="{% url 'claim_create' item.pk %}" class="btn btn-brand w-100"><i class="bi bi-hand-index"></i> This is mine, claim it</a>
+      {% elif my_claim %}
+        <p>Your claim is <strong>{{ my_claim.get_status_display|lower }}</strong>.{% if my_claim.review_note %} Note: {{ my_claim.review_note }}{% endif %}</p>
+        {% if my_claim.status == 'approved' %}<p class="small">Collect it from the helpdesk with your university ID card.</p>{% endif %}
+      {% elif item.kind == 'lost' and not is_owner %}
+        <p>Seen this item? Report it as <a href="{% url 'item_create' %}?kind=found">found</a> and the owner will be alerted automatically.</p>
+      {% elif is_owner %}
+        <p class="mb-0">You reported this item.</p>
+      {% else %}
+        <p class="mb-0">This item is {{ item.get_status_display|lower }}.</p>
+      {% endif %}
+      {% if can_edit %}
+        <hr>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'item_edit' item.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+          {% if item.is_open %}
+          <form method="post" action="{% url 'item_close' item.pk %}" onsubmit="return confirm('Close this report?')">{% csrf_token %}
+            <button class="btn btn-outline-secondary btn-sm"><i class="bi bi-check2-circle"></i> {% if item.kind == 'lost' %}I got it back{% else %}Close report{% endif %}</button>
+          </form>
+          {% endif %}
+          <a href="{% url 'item_delete' item.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete</a>
+        </div>
+      {% endif %}
+    </div></div>
+
+    {% if matches is not None %}
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <h5><i class="bi bi-magic"></i> Possible matches</h5>
+      {% for other, score, shared in matches %}
+        <a href="{{ other.get_absolute_url }}" class="d-flex gap-2 align-items-start text-decoration-none border-top py-2">
+          <span class="badge bg-warning text-dark match-score">{{ score }} pts</span>
+          <span><strong>{{ other.title }}</strong><br><span class="small text-muted">{{ other.location }} &middot; {{ other.date_occurred|date:"d M" }}{% if shared %} &middot; matched: {{ shared|join:", " }}{% endif %}</span></span>
+        </a>
+      {% empty %}
+        <p class="small text-muted mb-0">No likely matches yet. You'll get a notification as soon as one is posted.</p>
+      {% endfor %}
+    </div></div>
+    {% endif %}
+
+    {% if claims %}
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Claims ({{ claims|length }})</h5>
+      {% for c in claims %}
+        <div class="border-top py-2 small d-flex justify-content-between">
+          <span>{{ c.claimant }} &middot; {{ c.created_at|date:"d M" }}</span>
+          {% if user.is_helpdesk %}<a href="{% url 'claim_review' c.pk %}">{{ c.get_status_display }}</a>{% else %}<span>{{ c.get_status_display }}</span>{% endif %}
+        </div>
+      {% endfor %}
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

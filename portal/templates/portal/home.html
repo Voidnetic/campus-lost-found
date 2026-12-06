@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero p-4 p-md-5 mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <h1 class="fw-bold">Lost something on campus?</h1>
+      <p class="lead mb-4">One place for lost ID cards, USBs, calculators and everything else, instead of scrolling through WhatsApp groups. Post a report and we'll alert you automatically when a matching item turns up.</p>
+      <form action="{% url 'item_list' %}" method="get" class="row g-2">
+        <div class="col-md-5">{{ search_form.q }}</div>
+        <div class="col-md-4">{{ search_form.kind }}</div>
+        <div class="col-md-3 d-grid"><button class="btn btn-warning"><i class="bi bi-search"></i> Search</button></div>
+      </form>
+    </div>
+    <div class="col-lg-5 d-grid gap-2">
+      <a href="{% url 'item_create' %}?kind=lost" class="btn btn-light btn-lg"><i class="bi bi-exclamation-circle text-danger"></i> I lost something</a>
+      <a href="{% url 'item_create' %}?kind=found" class="btn btn-outline-light btn-lg"><i class="bi bi-hand-thumbs-up"></i> I found something</a>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="text-muted small">Items reported</div><div class="value">{{ stats.total }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="text-muted small">Found items waiting</div><div class="value">{{ stats.found }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="text-muted small">Still open</div><div class="value">{{ stats.open }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card p-3"><div class="text-muted small">Returned to owners</div><div class="value">{{ stats.returned }}</div></div></div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Recently found</h4>
+  <a href="{% url 'item_list' %}?kind=found&status=open">See all &raquo;</a>
+</div>
+<div class="row g-3">
+  {% for item in recent_found %}
+    <div class="col-sm-6 col-lg-4">{% include "portal/_item_card.html" %}</div>
+  {% empty %}
+    <p class="text-muted">No found items yet.</p>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mt-4">
+  <div class="col-md-4"><div class="card p-3 h-100"><h6><i class="bi bi-1-circle"></i> Report</h6><p class="small mb-0">Post what you lost or found, with the place, date, a photo and a few keywords.</p></div></div>
+  <div class="col-md-4"><div class="card p-3 h-100"><h6><i class="bi bi-2-circle"></i> Get matched</h6><p class="small mb-0">The portal compares keywords, category and campus zone and sends you an alert when a likely match appears.</p></div></div>
+  <div class="col-md-4"><div class="card p-3 h-100"><h6><i class="bi bi-3-circle"></i> Claim &amp; collect</h6><p class="small mb-0">Prove it's yours, the helpdesk verifies it, and you collect it with your ID card and a printed handover slip.</p></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ label }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">{{ label }}</h3>
+  <a href="{% url 'manage_create' kind %}" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Add</a>
+</div>
+<div class="card shadow-sm"><table class="table mb-0">
+  <thead><tr><th>Name</th>{% if kind == 'locations' %}<th>Zone</th>{% endif %}<th>Description</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for o in objects %}
+    <tr><td>{{ o.name }}</td>{% if kind == 'locations' %}<td>{{ o.zone }}</td>{% endif %}<td class="small text-muted">{{ o.description }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'manage_edit' kind o.pk %}">Edit</a>
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'manage_delete' kind o.pk %}">Delete</a></td></tr>
+  {% empty %}<tr><td colspan="4" class="text-muted text-center py-4">Nothing yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}
