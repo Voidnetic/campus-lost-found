@@ -57,7 +57,7 @@ Where each object-oriented idea appears in the code, with something short to say
 | **Overriding a framework class** | `backends.py:12` `EmailOrUsernameBackend(ModelBackend)` | Overrides only `authenticate()` so people can log in with a username or an email; password checks and permissions come from Django's parent class. |
 | | `views.py:32` `PasswordResetRequestView(PasswordResetView)` | Reuses Django's password-reset logic; overrides `form_valid()` to refuse politely when the site can't send email. |
 | | `forms.py:67` `StyledPasswordChangeForm(BootstrapMixin, PasswordChangeForm)` | The mixin adds the site's styling to Django's own password forms. |
-| | `validators.py:20` `SensibleSimilarityValidator(UserAttributeSimilarityValidator)` | Keeps Django's settings and error message, overrides only `validate()` so passwords that just share letters with the username are no longer rejected. |
+| | `validators.py:19` `SensibleSimilarityValidator(UserAttributeSimilarityValidator)` | Keeps Django's settings and error message, overrides only `validate()` so passwords that just share letters with the username are no longer rejected. |
 
 ## Try it in the shell
 
