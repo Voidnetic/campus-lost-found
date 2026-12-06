@@ -143,7 +143,7 @@ Then click **Reload** on the **Web** tab. Changes don't appear until you reload.
 
 ## Keeping the free site running
 
-PythonAnywhere switches free sites off after a few months unless you log in and click **Run until 3 months from today** on the **Web** tab. They send a reminder email before it happens.
+On the free plan, PythonAnywhere switches the site off after one month unless you log in and click **Run until 1 month from today** on the **Web** tab (the date is shown under "Best before date"). They email you a week before it happens. Paid plans stay on without this.
 
 ## Using your own domain later
 
