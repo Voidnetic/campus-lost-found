@@ -138,16 +138,30 @@ MATCH_SCORE_THRESHOLD = 5
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+# The portal sends no email yet (alerts are in-app). In development any email
+# is printed to the console; online, Django's default SMTP backend is used.
+if DEBUG:
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        },
+    }
+
+# Static files are copied here by `python manage.py collectstatic`
+# (the web server, e.g. PythonAnywhere, serves this folder at /static/).
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Full addresses allowed to submit forms over HTTPS, e.g.
+# https://yourname.pythonanywhere.com (needed once DEBUG is off).
+CSRF_TRUSTED_ORIGINS = config("DJANGO_CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
 
 # Production security (active when DEBUG is off)
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
-STATIC_ROOT = BASE_DIR / "staticfiles"
+    # PythonAnywhere (and most hosts) handle HTTPS in front of Django and
+    # pass this header on, so Django knows the visitor used HTTPS.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = config("DJANGO_SECURE_SSL_REDIRECT", default=False, cast=bool)
 SESSION_COOKIE_AGE = 60 * 60 * 8  # log out after 8 hours

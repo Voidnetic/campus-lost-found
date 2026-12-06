@@ -224,6 +224,7 @@ campus-lost-found/
 ├── manage.py
 ├── requirements.txt
 ├── .env.example            copy to .env
+├── deploy/                 PythonAnywhere WSGI file
 ├── lostfound/              settings, root urls
 ├── portal/
 │   ├── models.py           the 8 tables
@@ -241,12 +242,15 @@ campus-lost-found/
 │                           Bootstrap, Bootstrap Icons, Chart.js and fonts (vendor/)
 └── docs/
     ├── OOP_MAP.md          every OOP concept with file and line
+    ├── DEPLOY_PYTHONANYWHERE.md  step-by-step guide to put the site online
     └── screenshots/
 ```
 
-## Deploying (optional)
+## Putting it online
 
-On PythonAnywhere, Render or Railway: set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, `DJANGO_ALLOWED_HOSTS=<your domain>` and `DATABASE_URL`, then run `python manage.py collectstatic`, `migrate` and `seed_demo`. Uploaded photos go in `media/`; configure your host to serve that folder.
+The project is ready for **PythonAnywhere** (free plan). Follow [`docs/DEPLOY_PYTHONANYWHERE.md`](docs/DEPLOY_PYTHONANYWHERE.md): it covers every click, the `.env` values, the WSGI file (`deploy/pythonanywhere_wsgi.py`), static and media files, updating after new commits, and fixes for common errors.
+
+Online, `.env` must have `DJANGO_DEBUG=False`, a new `DJANGO_SECRET_KEY`, the site address in `DJANGO_ALLOWED_HOSTS`, and the same address with `https://` in `DJANGO_CSRF_TRUSTED_ORIGINS`. Run `python manage.py check --deploy` to check the settings.
 
 ## Possible future work
 
