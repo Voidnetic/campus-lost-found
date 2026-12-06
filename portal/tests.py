@@ -460,3 +460,26 @@ class PasswordRuleTests(TestCase):
             "password1": "Nashas@123", "password2": "Nashas@123",
         })
         self.assertRedirects(response, "/dashboard/", fetch_redirect_response=False)
+
+
+class ItemPhotoCommandTests(BaseData):
+    """add_item_photos attaches photos by file name and never touches items that have one."""
+
+    def test_photos_are_matched_by_title_and_resized(self):
+        import tempfile
+        from pathlib import Path
+
+        from django.core.management import call_command
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as media:
+            Image.new("RGB", (3000, 2000), "navy").save(Path(folder) / "casio-calculator.jpg")
+            a = self.make_item("found", "Casio calculator", self.finder)
+            b = self.make_item("lost", "Casio Calculator", self.owner)
+            other = self.make_item("lost", "Bike keys", self.owner, category=self.keys)
+            with self.settings(MEDIA_ROOT=media):
+                call_command("add_item_photos", folder=folder, stdout=io.StringIO())
+                call_command("add_item_photos", folder=folder, stdout=io.StringIO())  # second run adds nothing
+                self.assertEqual(a.images.count(), 1)
+                self.assertEqual(b.images.count(), 1)
+                self.assertEqual(other.images.count(), 0)
+                with Image.open(a.images.first().image.path) as saved:
+                    self.assertEqual(max(saved.size), 1200)

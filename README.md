@@ -61,6 +61,10 @@ Without them the site still works: the banner shows a blue gradient and the logi
 
 New sign-ups are always Student/Faculty. An admin promotes staff under **Helpdesk → Users & roles**.
 
+### Photos of the items
+
+`seed_demo` items get real photos from `portal/demo_photos/`, matched by file name (`black-backpack.jpg` → every "Black backpack" item). See [`portal/demo_photos/README.txt`](portal/demo_photos/README.txt). On a site that already has data, run `python manage.py add_item_photos`: it only adds photos to items without one and deletes nothing.
+
 ## Database (8 tables)
 
 | Table | Purpose |
@@ -204,7 +208,7 @@ The project's own logic is written as classes. [`docs/OOP_MAP.md`](docs/OOP_MAP.
 python manage.py test
 ```
 
-47 tests in `portal/tests.py`:
+48 tests in `portal/tests.py`:
 - **Unit**: tokenizer, scoring, match rules (same category + zone alone isn't enough, colour alone isn't enough, place names aren't counted twice, own/closed/old items ignored).
 - **Workflow**: the full claim → approve → handover flow; you can't claim your own item, claim twice, claim a *lost* report, hand over an unapproved claim, or review a claim twice; approving one claim rejects the rest.
 - **Password rules**: passwords that only share letters with the username are accepted; ones containing the username, name or email are rejected.

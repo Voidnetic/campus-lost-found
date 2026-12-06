@@ -7,6 +7,7 @@ Run with --reset to wipe portal data first.
 import random
 from datetime import timedelta
 
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
@@ -226,4 +227,6 @@ class Command(BaseCommand):
             f"{Claim.objects.count()} claims, {HandoverLog.objects.count()} handovers, "
             f"{Notification.objects.count()} notifications ({alerts} match pairs)."
         ))
+        # Real photos for the items, if any are in portal/demo_photos/.
+        call_command("add_item_photos", stdout=self.stdout)
         self.stdout.write("Log in as admin/admin123, helpdesk/helpdesk123 or student/student123.")
