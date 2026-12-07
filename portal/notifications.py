@@ -6,10 +6,6 @@ channels, and each channel delivers it in its own way:
 
     InAppChannel   saves it, so it appears under the bell icon
     EmailChannel   emails it to the user, if email is set up (see .env)
-
-OOP: ABSTRACTION + POLYMORPHISM (Channel and its subclasses), COMPOSITION
-(a Notifier has a list of channels), CLASS-LEVEL STATE + CONTEXT MANAGER
-(EmailChannel.muted()).
 """
 import logging
 from abc import ABC, abstractmethod
@@ -111,6 +107,6 @@ class Notifier:
 
     def send(self, user, message, kind=Notification.Kind.SYSTEM, item=None):
         notification = Notification(user=user, kind=kind, item=item, message=message)
-        for channel in self.channels:  # OOP: POLYMORPHISM, each channel delivers its own way
+        for channel in self.channels:
             channel.deliver(notification)
         return notification

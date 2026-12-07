@@ -5,9 +5,6 @@ not their order, so it rejects passwords that look nothing like the username
 ("Nashas@123" for the username "hassan"). This version only rejects a
 password that really contains the username, name or email, or is genuinely
 close to one of them.
-
-OOP: INHERITANCE + METHOD OVERRIDING. It extends Django's validator and keeps
-its settings, error message and help text; only validate() is replaced.
 """
 import re
 from difflib import SequenceMatcher

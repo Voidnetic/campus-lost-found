@@ -27,14 +27,8 @@ from .services import ClaimWorkflow, WorkflowError
 workflow = ClaimWorkflow()
 
 
-# ---------------------------------------------------------------- accounts
-
 class PasswordResetRequestView(auth_views.PasswordResetView):
     """"Forgot password?" page: emails a reset link.
-
-    OOP: INHERITANCE + METHOD OVERRIDING. Django's PasswordResetView does the
-    work (tokens, finding the account, the email); this subclass only sets our
-    templates and refuses politely when the site cannot send email.
     """
 
     template_name = "registration/password_reset_form.html"
@@ -51,8 +45,6 @@ class PasswordResetRequestView(auth_views.PasswordResetView):
             return self.render_to_response(self.get_context_data(form=form))
         return super().form_valid(form)
 
-
-# ---------------------------------------------------------------- public
 
 def home(request):
     stats = Summary().run()
@@ -129,8 +121,6 @@ def item_detail(request, pk):
                 ctx["matches"] = Matcher().find(item)
     return render(request, "portal/item_detail.html", ctx)
 
-
-# ---------------------------------------------------------------- members
 
 @login_required
 def dashboard(request):
@@ -266,8 +256,6 @@ def profile(request):
     return render(request, "portal/profile.html", {"form": form})
 
 
-# ---------------------------------------------------------------- helpdesk
-
 @helpdesk_required
 def claim_queue(request):
     status = request.GET.get("status", Claim.Status.PENDING)
@@ -341,8 +329,6 @@ def handover_list(request):
 
 @helpdesk_required
 def report_dashboard(request):
-    # Each report is an object with the same interface (run / chart), so the
-    # view treats them all alike. OOP: POLYMORPHISM.
     by_category, by_zone, trend = ItemsByCategory(), ItemsByZone(), MonthlyTrend()
     category_rows, zone_rows = by_category.run(), by_zone.run()
     cat_chart, zone_chart, month_chart = by_category.chart(category_rows), by_zone.chart(zone_rows), trend.chart()
@@ -380,8 +366,6 @@ def export_items_csv(request):
                          i.reported_by.username, i.created_at.strftime("%Y-%m-%d %H:%M")])
     return response
 
-
-# ---------------------------------------------------------------- admin
 
 MANAGED = {
     "categories": (Category, CategoryForm, "Categories"),

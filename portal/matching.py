@@ -14,10 +14,6 @@ Items reported more than 30 days apart are skipped, and a pair needs at
 least one shared word that is not a colour (two if the categories differ).
 A score at or above settings.MATCH_SCORE_THRESHOLD sends a notification to
 the people involved (MatchNotifier).
-
-OOP: ABSTRACTION + INHERITANCE + POLYMORPHISM (MatchRule and its subclasses),
-ENCAPSULATION (ItemPair, Matcher), COMPOSITION (Matcher has a list of rules,
-MatchNotifier has a Matcher and a Notifier), DUNDER METHODS / OPERATOR OVERLOADING (Match).
 """
 import re
 from abc import ABC, abstractmethod
@@ -48,11 +44,7 @@ MAX_DAYS_APART = 30
 
 
 class Tokenizer:
-    """Turns free text into a set of meaningful lowercase words.
-
-    OOP: CLASS ATTRIBUTES + CLASS METHODS. The word list belongs to the class,
-    so a subclass could use different stop words without touching the rest.
-    """
+    """Turns free text into a set of meaningful lowercase words."""
 
     stopwords = STOPWORDS
     pattern = re.compile(r"[a-z0-9][a-z0-9\-]+")
@@ -64,11 +56,7 @@ class Tokenizer:
 
 
 class ItemPair:
-    """A lost item and a found item being compared.
-
-    OOP: ENCAPSULATION. The word sets are worked out once, inside the object,
-    and every rule reads them through properties instead of recomputing them.
-    """
+    """A lost item and a found item being compared."""
 
     def __init__(self, a, b):
         self.a = a
@@ -108,14 +96,8 @@ class ItemPair:
         return self.a.location_id == self.b.location_id
 
 
-# ---------------------------------------------------------------- scoring rules
-
 class MatchRule(ABC):
-    """One scoring signal. Every rule answers the same question: how many points?
-
-    OOP: ABSTRACTION. MatchRule cannot be created on its own; each subclass
-    must implement points(). The Matcher only ever talks to this interface.
-    """
+    """One scoring signal. Every rule answers the same question: how many points?"""
 
     label = "rule"
 
@@ -128,7 +110,7 @@ class MatchRule(ABC):
 
 
 class SharedWordsRule(MatchRule):
-    """+1 per word the two reports have in common. OOP: INHERITANCE + POLYMORPHISM."""
+    """+1 per word the two reports have in common."""
 
     label = "shared words"
 
@@ -167,11 +149,7 @@ class SameZoneRule(MatchRule):
 
 
 class SameLocationRule(SameZoneRule):
-    """+1 more for the exact same place. OOP: MULTILEVEL INHERITANCE + super().
-
-    It extends SameZoneRule and reuses its zone check through super(): an exact
-    location only counts when the zone matched too.
-    """
+    """+1 more for the exact same place, counted only when the zone also matches."""
 
     label = "exact same location"
     bonus = 1
@@ -183,17 +161,9 @@ class SameLocationRule(SameZoneRule):
 DEFAULT_RULES = (SharedWordsRule(), KeywordRule(), SameCategoryRule(), SameZoneRule(), SameLocationRule())
 
 
-# ---------------------------------------------------------------- results
-
 @dataclass(order=True)
 class Match:
-    """One likely match.
-
-    OOP: DUNDER METHODS / OPERATOR OVERLOADING. order=True makes matches
-    comparable by score (so sorted() works on them), and __iter__, __len__ and
-    __getitem__ let a Match be unpacked like a tuple, in Python and in templates:
-    `for other, score, shared in matches`.
-    """
+    """One likely match. Sorts by score and unpacks as (item, score, shared)."""
 
     score: int
     item: Item = field(compare=False)
@@ -216,12 +186,7 @@ class Match:
 
 
 class Matcher:
-    """Finds open items of the opposite kind that probably match an item.
-
-    OOP: COMPOSITION + POLYMORPHISM. A Matcher is built from a list of
-    MatchRule objects and calls points() on each one without knowing which
-    rule it is. Adding a new signal means writing one new MatchRule subclass.
-    """
+    """Finds open items of the opposite kind that probably match an item."""
 
     def __init__(self, rules=DEFAULT_RULES, threshold=None, max_days_apart=MAX_DAYS_APART):
         self._rules = list(rules)
@@ -230,7 +195,7 @@ class Matcher:
 
     @property
     def rules(self):
-        return tuple(self._rules)  # read-only view; the list itself stays private
+        return tuple(self._rules)
 
     def score(self, a, b):
         """Return (score, shared_words) for two items of opposite kinds."""
@@ -238,7 +203,7 @@ class Matcher:
         return sum(rule.points(pair) for rule in self._rules), pair.shared_words
 
     def breakdown(self, a, b):
-        """Points per rule, e.g. {'same category': 3, ...}. Handy to show in the shell."""
+        """Points per rule, e.g. {'same category': 3, ...}."""
         pair = ItemPair(a, b)
         return {rule.label: rule.points(pair) for rule in self._rules}
 
@@ -271,7 +236,7 @@ class Matcher:
 
 
 class MatchNotifier:
-    """Sends match alerts to both people. OOP: COMPOSITION (it has a Matcher)."""
+    """Sends match alerts to both people."""
 
     def __init__(self, matcher=None, notifier=None):
         self.matcher = matcher or Matcher()
@@ -301,7 +266,7 @@ class MatchNotifier:
         )
 
 
-# Short names used by the tests and handy in `python manage.py shell`.
+# Module-level shortcuts.
 def tokenize(text):
     return Tokenizer.words(text)
 

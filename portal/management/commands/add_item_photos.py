@@ -9,9 +9,6 @@ calculator". Then run:
 
 Nothing is deleted: items that already have a photo are left alone, so it is
 safe to run on the live site.
-
-OOP: ENCAPSULATION (PhotoLibrary hides how files are found, matched and
-resized) and INHERITANCE (Command extends Django's BaseCommand).
 """
 from io import BytesIO
 from pathlib import Path

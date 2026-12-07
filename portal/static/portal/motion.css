@@ -148,7 +148,7 @@
 .tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
   transition: opacity .3s; background: radial-gradient(circle at var(--gx) var(--gy), rgba(255,255,255,.45), transparent 55%); }
 .tilt.is-tilting::after { opacity: 1; }
-.item-card:hover { transform: none; }            /* tilt replaces the old lift */
+.item-card:hover { transform: none; }
 .promo-art i { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .promo.is-tilting .promo-art i { transform: translateZ(40px) scale(1.12) rotate(-6deg); }
 

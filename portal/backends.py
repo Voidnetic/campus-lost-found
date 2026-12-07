@@ -1,9 +1,4 @@
-"""Log in with a username OR an email address.
-
-OOP: INHERITANCE + METHOD OVERRIDING. EmailOrUsernameBackend extends Django's
-ModelBackend and overrides only authenticate(); password checks, permissions
-and "is the account active?" are all reused from the parent class.
-"""
+"""Authentication backend that accepts a username or an email address."""
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 from django.db.models import Q

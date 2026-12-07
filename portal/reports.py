@@ -6,11 +6,6 @@ Print the SQL a report produces with:
 
     from portal.reports import Report
     print(Report.get("by-zone").sql())
-
-OOP: ABSTRACTION (Report is an abstract base class), INHERITANCE (every
-report and ChartReport extend it), POLYMORPHISM (the page and the shell call
-run()/sql()/chart() on any report the same way), CLASS REGISTRY via
-__init_subclass__ (each subclass registers itself by its slug).
 """
 from abc import ABC, abstractmethod
 from datetime import timedelta
@@ -71,8 +66,7 @@ class Report(ABC):
 class ChartReport(Report):
     """A report that is also drawn as a Chart.js chart.
 
-    OOP: MULTILEVEL INHERITANCE (Report -> ChartReport -> ItemsByCategory).
-    Subclasses say which field gives the labels and which give the bars/lines.
+    Subclasses set label_field (the labels) and series (the bars or lines).
     """
 
     label_field = ""
@@ -94,8 +88,6 @@ class ChartReport(Report):
         return data
 
 
-# ---------------------------------------------------------------- KPIs
-
 class Summary(Report):
     """KPI cards: totals by kind and status (one aggregate query)."""
 
@@ -114,8 +106,6 @@ class Summary(Report):
             pending_claims=Count("claims", filter=Q(claims__status=Claim.Status.PENDING)),
         )
 
-
-# ---------------------------------------------------------------- the 7 queries
 
 class ItemsByCategory(ChartReport):
     """Query 1: lost vs found per category, with how many were returned (JOIN + GROUP BY)."""
@@ -165,7 +155,7 @@ class MonthlyTrend(ChartReport):
     def __init__(self, months=6):
         self.months = months
 
-    def format_label(self, value):  # OOP: METHOD OVERRIDING
+    def format_label(self, value):
         return value.strftime("%b %Y")
 
     def query(self):

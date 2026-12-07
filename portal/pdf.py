@@ -3,10 +3,6 @@
 PdfDocument draws the parts every document shares (title, subtitle, footer);
 each subclass only supplies its own content. HandoverSlip is the slip the
 helpdesk prints when an item is returned.
-
-OOP: ABSTRACTION + TEMPLATE METHOD (render() is fixed, body() is abstract),
-INHERITANCE (HandoverSlip extends PdfDocument), ENCAPSULATION (the slip
-reads the handover log through its own private fields).
 """
 from abc import ABC, abstractmethod
 from io import BytesIO

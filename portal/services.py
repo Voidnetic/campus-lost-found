@@ -7,10 +7,6 @@ Each step runs inside transaction.atomic(): either every change is saved
     ClaimDecision   abstract "what happens when a claim is reviewed"
       Approval        marks the item claimed and rejects the other pending claims
       Rejection       tells the claimant why
-
-OOP: ENCAPSULATION (ClaimWorkflow keeps its rules in private methods and
-exposes four public actions), ABSTRACTION + POLYMORPHISM (ClaimDecision),
-INHERITANCE + MIXIN (NotifyMixin), CUSTOM EXCEPTION (WorkflowError).
 """
 from abc import ABC, abstractmethod
 
@@ -22,18 +18,11 @@ from .notifications import Notifier
 
 
 class WorkflowError(Exception):
-    """Raised when an action is not allowed in the current state.
-
-    OOP: INHERITANCE from Exception, so views can catch exactly this error.
-    """
+    """Raised when an action is not allowed in the current state."""
 
 
 class NotifyMixin:
-    """Gives any class a short way to send a notification (on the site and by email).
-
-    OOP: MIXIN (multiple inheritance). Added to classes that also have another
-    parent, e.g. `class ClaimDecision(NotifyMixin, ABC)`.
-    """
+    """Gives any class a short way to send a notification (on the site and by email)."""
 
     notifier = Notifier()
 
@@ -41,14 +30,8 @@ class NotifyMixin:
         self.notifier.send(user, message, kind=kind, item=item)
 
 
-# ---------------------------------------------------------------- review decisions
-
 class ClaimDecision(NotifyMixin, ABC):
-    """What happens when the helpdesk reviews a claim.
-
-    OOP: ABSTRACTION. apply() is the shared template (save the review), and
-    each subclass fills in after_review() with its own consequences.
-    """
+    """What happens when the helpdesk reviews a claim."""
 
     status = None  # set by each subclass
 
@@ -71,11 +54,7 @@ class ClaimDecision(NotifyMixin, ABC):
 
     @classmethod
     def for_status(cls, status):
-        """Pick the right subclass for a form value ('approved' / 'rejected').
-
-        OOP: POLYMORPHISM. The caller gets back an object and calls apply()
-        on it without caring which decision it is.
-        """
+        """Pick the right subclass for a form value ('approved' / 'rejected')."""
         for decision in cls.__subclasses__():
             if decision.status == status:
                 return decision()
@@ -120,17 +99,8 @@ class Rejection(ClaimDecision):
                      + (f" Note: {note}" if note else ""))
 
 
-# ---------------------------------------------------------------- the workflow
-
 class ClaimWorkflow(NotifyMixin):
-    """The full life of a claim: submit, review, hand over.
-
-    OOP: ENCAPSULATION. Views call the four public methods; the checks
-    (_lock_item, _lock_claim, _require) are private helpers, so no view can
-    change a claim's status without going through the rules.
-    """
-
-    # ---- checks (private)
+    """The full life of a claim: submit, review, hand over."""
 
     @staticmethod
     def _lock_item(item):
@@ -144,8 +114,6 @@ class ClaimWorkflow(NotifyMixin):
     def _require(condition, message):
         if not condition:
             raise WorkflowError(message)
-
-    # ---- public actions
 
     @staticmethod
     def can_claim(user, item):
@@ -192,7 +160,7 @@ class ClaimWorkflow(NotifyMixin):
         return log
 
 
-# Short names used by the seed command and the tests.
+# Module-level shortcuts.
 workflow = ClaimWorkflow()
 can_claim = ClaimWorkflow.can_claim
 submit_claim = workflow.submit

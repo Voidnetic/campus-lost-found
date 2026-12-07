@@ -65,7 +65,7 @@ class SignUpForm(BootstrapMixin, UserCreationForm):
 
 
 class StyledPasswordChangeForm(BootstrapMixin, PasswordChangeForm):
-    """Django's change-password form with the site's styling. OOP: MIXIN."""
+    """Django's change-password form with the site's styling."""
 
 
 class StyledSetPasswordForm(BootstrapMixin, SetPasswordForm):
